@@ -184,6 +184,8 @@ select{width:100%;min-height:44px;background:var(--deep);color:inherit;border:1p
   <label class="tick"><input type="checkbox" id="c-pause"><span>Pause predictions<span class="soft small">For pregnancy, hormonal birth control, or any time estimates don't apply.</span></span></label></div>
  <div class="card"><h3>Your data</h3><p class="soft small" style="margin:6px 0 14px">Entries are stored only on this phone, in this app. Nothing is sent anywhere, so nobody can recover them for you. Removing the app or clearing its data deletes them. Save a backup now and then; the backup file is not locked.</p>
   <div class="acts" style="justify-content:flex-start;margin:0"><button class="go" id="export" hidden>Save a backup</button><button id="imp">Restore from a file</button><input type="file" id="impf" accept=".json,application/json,text/plain" hidden><button id="wipe">Delete all entries</button></div><p class="soft small" id="bk" style="margin-top:12px"></p></div>
+ <form class="card" id="pcf"><h3>Passcode</h3><p class="soft small" id="pct" style="margin:6px 0 14px"></p><div class="form" style="margin:0"><label id="pc-ol">Current passcode<input type="password" id="pc-o" autocomplete="current-password"></label><label>New passcode, 6 characters or more<input type="password" id="pc-n" autocomplete="new-password"></label><label>Type it again<input type="password" id="pc-r" autocomplete="new-password"></label>
+ <label class="tick" id="pc-ul"><input type="checkbox" id="pc-u"><span>I understand that nobody can reset a forgotten passcode</span></label><div class="acts" style="justify-content:flex-start;margin:0"><button class="go" id="pc-s">Set passcode</button><button type="button" id="pc-x">Remove passcode</button></div><p id="pc-m" role="alert"></p></div></form>
  <p class="soft small">Moon log gives estimates, not medical advice or contraception. The moon readings are for fun.</p>
 </div></section>
 </main>
@@ -204,6 +206,8 @@ dialog::backdrop{background:#041014cc}
 #toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--moon);color:#0c2329;border-radius:14px;padding:11px 18px;z-index:5;width:max-content;max-width:calc(100% - 32px)}
 </style>
 <nav id="nav"></nav>
+<style>#lock,#veil{position:fixed;inset:0;background:var(--bg);z-index:9;display:grid;place-content:center;padding:24px;text-align:center}#lock form{display:grid;gap:14px;width:min(320px,86vw)}#lock svg{width:92px;margin:auto}#lk-e{border:0;color:var(--soft);font-size:14px}#lk-m{min-height:24px}</style>
+<div id="lock" hidden><form id="lkf"><svg viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" fill="#14323a"/><path d="M0 -10A10 10 0 0 1 0 10A5 10 0 0 0 0 -10Z" fill="#f1e6d3"/></svg><h2>Moon log</h2><label>Passcode<input type="password" id="lk-p" autocomplete="current-password" required></label><button class="go" id="lk-b">Unlock</button><p id="lk-m" role="alert"></p><button type="button" id="lk-e">Forgot passcode? Erase and start over</button></form></div><div id="veil" hidden></div>
 <dialog id="sheet" aria-labelledby="sdate"><div class="in"><div class="top"><h2 id="sdate" style="font-size:25px"></h2><div><button class="sq" id="sprev" aria-label="Day before">‹</button><button class="sq" id="snext" aria-label="Day after">›</button></div></div><p class="soft small" id="ssky" style="margin:-8px 0 18px"></p>
 <div id="groups"></div><fieldset><legend><label for="note">Note</label></legend><textarea id="note" rows="3" maxlength="4000"></textarea></fieldset>
 <div class="foot"><button id="cancel">Cancel</button><button class="go" id="save">Save</button></div></div></dialog>
@@ -213,12 +217,17 @@ dialog::backdrop{background:#041014cc}
 <script>
 /* On-phone storage: same small interface the app expects, backed by localStorage only. No network use. */
 {
-const KEY='moonlog.v1',subs=[];let S={};let ok=true;
-try{localStorage.setItem('moonlog.t','1');localStorage.removeItem('moonlog.t');S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){ok=false}
-const snap=()=>({docs:Object.keys(S).sort().map(id=>({id,exists:true,data:()=>S[id]})),metadata:{fromCache:false}});
-const commit=n=>{localStorage.setItem(KEY,JSON.stringify(n));S=n;const q=snap();subs.forEach(f=>f(q))};
-addEventListener('storage',e=>{if(e.key===KEY){S=JSON.parse(e.newValue||'{}');const q=snap();subs.forEach(f=>f(q))}});
-const col={doc:id=>({set:async d=>commit({...S,[id]:JSON.parse(JSON.stringify(d))}),delete:async()=>{const n={...S};delete n[id];commit(n)}}),onSnapshot:f=>{subs.push(f);f(snap())}};
+const KEY='moonlog.v1',ENC='moonlog.enc',IT=600000,subs=[],$=i=>document.getElementById(i);let S={},ok=true,key=null,meta=null,q=Promise.resolve(),open;const unlocked=new Promise(r=>open=r);
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)},un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const derive=async(p,salt,it)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},await crypto.subtle.importKey('raw',new TextEncoder().encode(p.normalize('NFKC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const seal=async(o,k,m)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),d=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(o))));return JSON.stringify({v:1,salt:m.salt,it:m.it,iv:b64(iv),d:b64(d)})};
+const unseal=async(t,k)=>{const e=JSON.parse(t);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(e.iv)},k,un(e.d))))};
+try{localStorage.setItem('moonlog.t','1');localStorage.removeItem('moonlog.t');if(!localStorage.getItem(ENC)){S=JSON.parse(localStorage.getItem(KEY)||'{}');open()}}catch(e){ok=false;open()}
+const snap=()=>({docs:Object.keys(S).sort().map(id=>({id,exists:true,data:()=>S[id]})),metadata:{fromCache:false}}),tell=()=>{const x=snap();subs.forEach(f=>f(x))};
+/* one write at a time; memory changes only after the phone has stored it */
+const commit=f=>{const j=q.then(async()=>{const n=f(S);if(key)localStorage.setItem(ENC,await seal(n,key,meta));else localStorage.setItem(KEY,JSON.stringify(n));S=n;tell()});q=j.catch(()=>{});return j};
+addEventListener('storage',e=>{if(e.key===ENC||(e.key===KEY&&!e.newValue))return location.reload();if(e.key===KEY&&!key){S=JSON.parse(e.newValue);tell()}});
+const col={doc:id=>({set:async d=>{const c=JSON.parse(JSON.stringify(d));await commit(s=>({...s,[id]:c}))},delete:()=>commit(s=>{const n={...s};delete n[id];return n})}),onSnapshot:f=>{subs.push(f);f(snap())}};
 const save=async({filename,data})=>{const file=new File([data],filename,{type:'application/json'});
  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});
  else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
@@ -226,9 +235,30 @@ const save=async({filename,data})=>{const file=new File([data],filename,{type:'a
 window.moonBackup=()=>{let t=0;try{t=+localStorage.getItem('moonlog.backup')}catch(e){}document.getElementById('bk').textContent=t?'Last backup: '+new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'No backup saved yet.'};
 window.moonRestore=async f=>{const j=JSON.parse(await f.text());if(!j||typeof j.days!=='object'||Array.isArray(j.days)||!j.days)throw 0;
  const days={};for(const k in j.days)if(/^\d{4}-\d\d-\d\d$/.test(k)&&j.days[k]&&typeof j.days[k]==='object')days[k]=j.days[k];
- const n={...S,history:{days:{...(S.history?.days||{}),...days}}};if(j.settings&&typeof j.settings==='object')n.settings=j.settings;if(j.birth)n.birth=j.birth;if(j.measures&&typeof j.measures==='object')n.measures={days:{...(S.measures?.days||{}),...j.measures}};if(j.care)n.care=j.care;commit(n);return Object.keys(days).length};
-window.claude={use:async n=>!ok?null:n==='db'?{collection:()=>col}:n==='user'?{id:async()=>'me'}:n==='downloads'?{save}:null};
+ await commit(S=>{const n={...S,history:{days:{...(S.history?.days||{}),...days}}};if(j.settings&&typeof j.settings==='object')n.settings=j.settings;if(j.birth)n.birth=j.birth;if(j.measures&&typeof j.measures==='object')n.measures={days:{...(S.measures?.days||{}),...j.measures}};if(j.care)n.care=j.care;return n});return Object.keys(days).length};
+window.claude={use:async n=>!ok?null:n==='db'?(await unlocked,{collection:()=>col}):n==='user'?{id:async()=>'me'}:n==='downloads'?{save}:null};
 window.moonBackup();
+/* lock screen */
+const locked=ok&&!!localStorage.getItem(ENC),main=document.querySelector('main'),nav=$('nav'),cover=v=>{$('lock').hidden=!v;main.inert=nav.inert=v};
+const waitLeft=()=>Math.max(0,Math.ceil((+(localStorage.getItem('moonlog.wait')||0)-Date.now())/1000));
+if(locked){cover(true);$('lk-p').focus();
+ $('lkf').onsubmit=async e=>{e.preventDefault();const w=waitLeft();if(w){$('lk-m').textContent=`Too many tries. Wait ${w} seconds.`;return}const b=$('lk-b');b.disabled=true;$('lk-m').textContent='Unlocking…';
+  try{const t=localStorage.getItem(ENC),x=JSON.parse(t),k=await derive($('lk-p').value,un(x.salt),x.it),o=await unseal(t,k);S=o;key=k;meta={salt:x.salt,it:x.it};localStorage.removeItem('moonlog.tries');localStorage.removeItem('moonlog.wait');$('lk-p').value='';$('lk-m').textContent='';cover(false);pcDraw();open()}
+  catch(err){const n=+(localStorage.getItem('moonlog.tries')||0)+1;localStorage.setItem('moonlog.tries',n);if(n>=5)localStorage.setItem('moonlog.wait',Date.now()+Math.min(300,30*(n-4))*1000);$('lk-m').textContent=n>=5?`Wrong passcode. Wait ${waitLeft()} seconds.`:'Wrong passcode. Try again.';$('lk-p').select()}finally{b.disabled=false}};
+ let arm=0;$('lk-e').onclick=()=>{if(!arm){$('lk-e').textContent='Tap again to erase everything';$('lk-m').textContent='This deletes the entries on this phone. You can then restore a backup file.';arm=setTimeout(()=>{arm=0;$('lk-e').textContent='Forgot passcode? Erase and start over'},6000);return}
+  clearTimeout(arm);for(const k of[ENC,KEY,'moonlog.tries','moonlog.wait'])localStorage.removeItem(k);location.reload()}}
+/* leaving the app hides it at once, and locks it after a minute */
+let left=0;document.addEventListener('visibilitychange',()=>{if(!key)return;if(document.hidden){left=Date.now();$('veil').hidden=false}else if(Date.now()-left>60000)location.reload();else $('veil').hidden=true});
+/* set, change, remove */
+const say=m=>$('pc-m').textContent=m;
+function pcDraw(){const on=!!key;$('pct').textContent=on?'On. Your entries are encrypted on this phone, and Moon log locks a minute after you leave it. Backup files are not locked, so keep them somewhere private.':'Off. A passcode locks Moon log and encrypts your entries on this phone. Save a backup first: if you forget the passcode, a backup is the only way to get your history back.';$('pc-ol').hidden=$('pc-x').hidden=!on;$('pc-ul').hidden=on;$('pc-s').textContent=on?'Change passcode':'Set passcode'}
+const right=async()=>{try{await unseal(localStorage.getItem(ENC),await derive($('pc-o').value,un(meta.salt),meta.it));return true}catch(e){return false}};
+const lockForm=async f=>{const b=[$('pc-s'),$('pc-x')];b.forEach(x=>x.disabled=true);try{await f()}catch(e){say('That did not work, and nothing was changed. Try again.')}finally{b.forEach(x=>x.disabled=false);pcDraw()}};
+$('pcf').onsubmit=e=>{e.preventDefault();const p=$('pc-n').value;if(p.length<6)return say('Use at least 6 characters.');if(p!==$('pc-r').value)return say('The two passcodes do not match.');if(!key&&!$('pc-u').checked)return say('Tick the box to confirm first.');say('Encrypting…');
+ lockForm(async()=>{if(key&&!await right())return say('The current passcode is wrong.');const salt=crypto.getRandomValues(new Uint8Array(16)),m={salt:b64(salt),it:IT},k=await derive(p,salt,IT);
+  const j=q.then(async()=>{const t=await seal(S,k,m);if(JSON.stringify(await unseal(t,await derive(p,salt,IT)))!==JSON.stringify(S))throw 0;localStorage.setItem(ENC,t);localStorage.removeItem(KEY);key=k;meta=m});q=j.catch(()=>{});await j;$('pcf').reset();say('Passcode is on.')})};
+$('pc-x').onclick=()=>{say('Checking…');lockForm(async()=>{if(!await right())return say('Type your current passcode first.');const j=q.then(()=>{localStorage.setItem(KEY,JSON.stringify(S));localStorage.removeItem(ENC);key=null;meta=null});q=j.catch(()=>{});await j;$('pcf').reset();say('Passcode removed. Entries are no longer encrypted.')})};
+if(!ok||!window.crypto?.subtle)$('pcf').hidden=true;pcDraw();
 const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;document.getElementById('inst').hidden=!!app;
 if(app)navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
