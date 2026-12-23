@@ -98,6 +98,30 @@ section{padding-top:28px}
 </section>
 
 <style>
+.hf{display:grid;gap:16px;margin-top:14px}.hf fieldset{margin:0}.hf .chips button{min-width:46px;padding:8px 12px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+#htrend{width:100%;height:190px;display:block;margin-top:14px}#htrend text{font:13px Figtree,sans-serif;fill:var(--soft)}
+#hph{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}#hph th{font-weight:500;color:var(--soft);font-size:13px;text-align:right;padding:6px 3px;vertical-align:bottom}#hph td{text-align:right;padding:9px 3px;border-top:1px solid var(--line)}#hph :first-child{text-align:left}
+#hsum{white-space:pre-wrap;background:var(--deep);border-radius:12px;padding:14px;margin-top:12px;font-size:15px;overflow-wrap:anywhere}.hl{margin:10px 0 0;padding-left:20px}.hl li{margin-bottom:6px}
+</style>
+<section id="health" hidden><h2>Health</h2>
+ <form class="card" id="hform" style="margin-top:16px"><div class="top" style="margin:0"><h3 id="hday"></h3><div><button type="button" class="sq" id="hprev" aria-label="Day before">‹</button><button type="button" class="sq" id="hnext" aria-label="Day after">›</button></div></div>
+  <div class="hf"><fieldset><legend>Energy, 1 low to 5 high</legend><div class="chips" id="hen"></div></fieldset><fieldset><legend>Pain, 0 none to 5 worst</legend><div class="chips" id="hpa"></div></fieldset>
+  <div class="g3"><label>Sleep, hours<input type="number" inputmode="decimal" step="any" min="0" max="24" id="h-sleep"></label><label>Movement, minutes<input type="number" inputmode="numeric" step="any" min="0" max="1440" id="h-move"></label><label>Water, glasses<input type="number" inputmode="numeric" step="any" min="0" max="40" id="h-water"></label><label>Temperature, °F<input type="number" inputmode="decimal" step="any" min="90" max="110" id="h-temp"></label></div>
+  <fieldset id="hmedbox"><legend>Medicines and supplements taken</legend><div class="chips" id="hmed"></div></fieldset><button class="go" id="hsave">Save this day</button></div></form>
+ <div class="block" style="margin-top:30px"><h3>Trends</h3><div class="chips" id="hmet" style="margin-top:12px"></div><div class="chips" id="hran" style="margin-top:8px"></div><svg id="htrend" role="img"></svg><p class="soft small" id="hcap"></p></div>
+ <div class="block"><h3>Across your cycle</h3><p class="soft small">Daily averages from your own logs. A dash means fewer than three days so far.</p><table id="hph"></table></div>
+ <div class="block"><h3>Care list</h3><div class="pats">
+  <div class="card"><strong>Medicines and supplements</strong><ul class="rows" id="cmeds"></ul><form id="cmf" class="form"><label>Name<input id="cm-n" maxlength="60" required></label><label>Dose or timing, as on the label<input id="cm-d" maxlength="80"></label><button>Add</button></form></div>
+  <div class="card"><strong>Appointments</strong><ul class="rows" id="cvis"></ul><form id="cvf" class="form"><label>Date<input type="date" id="cv-d" required></label><label>What for<input id="cv-w" maxlength="100" required></label><button>Add</button></form></div>
+  <form class="card" id="cnf"><strong>For my doctor</strong><div class="form"><label>Allergies<textarea id="cn-a" rows="2" maxlength="600"></textarea></label><label>Conditions and history<textarea id="cn-c" rows="2" maxlength="1500"></textarea></label><label>Questions to ask<textarea id="cn-q" rows="3" maxlength="1500"></textarea></label><button id="cn-s">Save</button></div></form></div></div>
+ <div class="block"><h3>Doctor visit summary</h3><p class="soft small">Built from your logs. Your notes and intimacy entries are left out.</p><div id="hsum"></div><button id="hcopy" class="go" style="margin-top:12px">Copy summary</button></div>
+ <div class="block"><h3>When to call a doctor</h3><ul class="hl"><li>Soaking a pad or tampon every hour, or a period longer than 7 days</li><li>Bleeding between periods or after sex</li><li>Cycles shorter than 21 or longer than 35 days, or that vary by more than 7 to 9 days</li><li>No period for 3 months</li><li>Pain or mood changes that get in the way of your life</li></ul>
+ <p style="margin-top:12px"><strong>Get emergency care</strong> if you are changing pads or tampons every hour for more than 2 hours in a row and also have chest pain, trouble breathing, or feel lightheaded or dizzy.</p><p style="margin-top:10px">If you ever feel unsafe or overwhelmed, in the US you can call or text 988 at any hour.</p>
+ <p class="soft small">Bleeding guidance follows the <a style="color:inherit" href="https://www.acog.org/womens-health/faqs/abnormal-uterine-bleeding">ACOG FAQ on abnormal uterine bleeding</a>. This page keeps a record. It cannot diagnose anything.</p></div>
+</section>
+
+<style>
 .gl{font-family:"Noto Sans Symbols",Figtree,sans-serif}
 .cal small{font:12px "Noto Sans Symbols",sans-serif;margin-left:3px;opacity:.8}
 #skytop{display:grid;gap:8px 40px;align-items:center}
@@ -166,7 +190,7 @@ select{width:100%;min-height:44px;background:var(--deep);color:inherit;border:1p
 
 <style>
 nav{position:fixed;inset:auto 0 0;background:var(--deep);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(10px + env(safe-area-inset-bottom));z-index:2}
-nav button{flex:1;max-width:150px;border:0;border-radius:14px;display:grid;justify-items:center;gap:2px;font-size:13px;padding:6px 2px;color:var(--soft)}
+nav button{flex:1;min-width:0;max-width:150px;border:0;border-radius:14px;display:grid;justify-items:center;gap:2px;font-size:13px;padding:6px 0;color:var(--soft)}
 nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav [aria-current]{color:var(--ink);background:var(--panel)}
 dialog{width:min(100%,600px);max-width:none;max-height:92dvh;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:var(--panel);color:var(--ink);padding:0;overflow:auto}
@@ -202,7 +226,7 @@ const save=async({filename,data})=>{const file=new File([data],filename,{type:'a
 window.moonBackup=()=>{let t=0;try{t=+localStorage.getItem('moonlog.backup')}catch(e){}document.getElementById('bk').textContent=t?'Last backup: '+new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'No backup saved yet.'};
 window.moonRestore=async f=>{const j=JSON.parse(await f.text());if(!j||typeof j.days!=='object'||Array.isArray(j.days)||!j.days)throw 0;
  const days={};for(const k in j.days)if(/^\d{4}-\d\d-\d\d$/.test(k)&&j.days[k]&&typeof j.days[k]==='object')days[k]=j.days[k];
- const n={...S,history:{days:{...(S.history?.days||{}),...days}}};if(j.settings&&typeof j.settings==='object')n.settings=j.settings;if(j.birth)n.birth=j.birth;commit(n);return Object.keys(days).length};
+ const n={...S,history:{days:{...(S.history?.days||{}),...days}}};if(j.settings&&typeof j.settings==='object')n.settings=j.settings;if(j.birth)n.birth=j.birth;if(j.measures&&typeof j.measures==='object')n.measures={days:{...(S.measures?.days||{}),...j.measures}};if(j.care)n.care=j.care;commit(n);return Object.keys(days).length};
 window.claude={use:async n=>!ok?null:n==='db'?{collection:()=>col}:n==='user'?{id:async()=>'me'}:n==='downloads'?{save}:null};
 window.moonBackup();
 const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;document.getElementById('inst').hidden=!!app;
@@ -404,13 +428,18 @@ const GROUPS=[['flow','Flow',['None','Spotting','Light','Medium','Heavy']],
  ['body','Body',['Cramps','Bloating','Headache','Tender breasts','Back pain','Acne','Nausea','Cravings','Insomnia','Digestive upset']],
  ['fluid','Cervical fluid',['Dry','Sticky','Creamy','Stretchy']],
  ['sex','Intimacy',['Protected sex','Unprotected sex','High drive','Low drive','Solo','Emergency contraception']]];
-const TABS=[['today','Today','<path d="M19 14.5A8 8 0 1 1 9.500 5a6.500 6.500 0 0 0 9.500 9.500Z"/>'],['calendar','Calendar','<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'],['insights','Patterns','<path d="M5 20v-6M12 20V5M19 20v-10"/>'],['sky','Sky','<circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="3.500" transform="rotate(-25 12 12)"/>'],['settings','Settings','<path d="M4 8h9M19 8h1M4 16h2M12 16h8"/><circle cx="16" cy="8" r="2.500"/><circle cx="9" cy="16" r="2.500"/>']];
+const TABS=[['today','Today','<path d="M19 14.5A8 8 0 1 1 9.500 5a6.500 6.500 0 0 0 9.500 9.500Z"/>'],['calendar','Calendar','<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'],['insights','Patterns','<path d="M5 20v-6M12 20V5M19 20v-10"/>'],['sky','Sky','<circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="3.500" transform="rotate(-25 12 12)"/>'],['health','Health','<path d="M12 20S4 15 4 9.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15 12 20 12 20Z"/>'],['settings','Settings','<path d="M4 8h9M19 8h1M4 16h2M12 16h8"/><circle cx="16" cy="8" r="2.500"/><circle cx="9" cy="16" r="2.500"/>']];
 
 /* hist: imported days kept in one document; a day document of the same date replaces it */
 let logs={},hist={},ids=[],cfg={cycle:28,period:5,fert:true,pause:false,sky:'west'},col=null,ready=false,problem='',view='today',mon=null,draft=null,A;
+const HM={sleep:['Sleep','hours',0,24,1],steps:['Steps','steps',0,2e5,0],energy:['Energy','of 5',1,5,1],pain:['Pain','of 5',0,5,1],move:['Movement','minutes',0,1440,0],water:['Water','glasses',0,40,1],temp:['Temperature','°F',90,110,1]};
+let meas={},care={meds:[],visits:[],a:'',c:'',q:''},hd=null,hm='sleep',hr=30;
+const txt=(x,n)=>typeof x==='string'?x.slice(0,n):'';
+const cleanH=o=>{const h={};if(o&&typeof o==='object'){for(const k in HM)if(typeof o[k]==='number'&&o[k]>=HM[k][2]&&o[k]<=HM[k][3])h[k]=o[k];const m=list(o.meds);if(m.length)h.meds=m}return h};
+const cleanCare=o=>({meds:(Array.isArray(o?.meds)?o.meds:[]).filter(x=>x&&typeof x.n==='string').map(x=>({n:txt(x.n,60),d:txt(x.d,80)})),visits:(Array.isArray(o?.visits)?o.visits:[]).filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.d)).map(x=>({d:x.d,w:txt(x.w,100)})),a:txt(o?.a,600),c:txt(o?.c,1500),q:txt(o?.q,1500)});
 const list=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):[];
-const clean=d=>({flow:clamp(d.flow,0,4,0),mood:list(d.mood),body:list(d.body),sex:list(d.sex),fluid:typeof d.fluid==='string'?d.fluid:'',note:typeof d.note==='string'?d.note:''});
-const blank=()=>clean({}),empty=d=>!d.flow&&!d.mood.length&&!d.body.length&&!d.sex.length&&!d.fluid&&!d.note.trim();
+const clean=d=>{const h=cleanH(d.h);return{flow:clamp(d.flow,0,4,0),mood:list(d.mood),body:list(d.body),sex:list(d.sex),fluid:typeof d.fluid==='string'?d.fluid:'',note:typeof d.note==='string'?d.note:'',...(Object.keys(h).length?{h}:{})}};
+const blank=()=>clean({}),empty=d=>!d.flow&&!d.mood.length&&!d.body.length&&!d.sex.length&&!d.fluid&&!d.h&&!d.note.trim();
 
 const analyse=()=>{
  const t=now(),P=[];
@@ -477,8 +506,8 @@ const drawIns=()=>{
  const show=P.filter(p=>p.len).slice(-12).reverse(),mx=Math.min(90,Math.max(35,...show.map(p=>p.len)));
  $('bars').innerHTML=show.map(p=>`<div><span>${fmt(p.s)}</span><i style="width:${Math.min(100,p.len/mx*100)}%"><i style="width:${Math.min(100,p.days/p.len*100)}%"></i></i><span>${p.len}</span></div>`).join('');
  $('barnote').textContent=!show.length?'Your first bar appears once a second period is logged. You can add past ones from the calendar.':'Each bar is one cycle in days, with the period in red.'+(show.length>P.filter(p=>p.len>=10&&p.len<=90).slice(-12).length?' Gaps over 90 days are left out of averages, since a period may not have been logged.':'');
- const fl=[],rec=ok.slice(-3);if(rec.length>1&&rec.filter(p=>p.len<24||p.len>38).length>1)fl.push('More than one of your recent cycles fell outside 24 to 38 days, the range ACOG gives as typical for adults.');
- if(done.slice(-3).some(x=>x>8))fl.push('A recent period lasted longer than 8 days, which is past the typical range ACOG gives.');
+ const fl=[],rec=ok.slice(-3);if(rec.length>1&&rec.filter(p=>p.len<21||p.len>35).length>1)fl.push('More than one of your recent cycles fell outside 21 to 35 days, the range ACOG gives as typical. A long gap can also mean a period was not logged.');
+ if(done.slice(-3).some(x=>x>7))fl.push('A recent period lasted longer than 7 days, which is past the typical range ACOG gives.');
  $('flagbox').hidden=!fl.length;$('flag').textContent=fl.length?fl.join(' ')+' This page cannot tell you why. If it keeps happening or worries you, it is worth raising with a clinician.':'';
  const T={per:{},fol:{},lut:{}};
  for(const k in logs){const n=num(k);let p=null;for(const x of P)if(x.s<=n)p=x;if(!p)continue;const len=p.len||A.L,day=n-p.s+1;if(day>len||len>90)continue;let q=phaseOf(day,len,p.days);if(q==='ov')q='fol';[...logs[k].mood,...logs[k].body].forEach(s=>T[q][s]=(T[q][s]||0)+1)}
@@ -488,9 +517,32 @@ const drawIns=()=>{
  const E=[{},{},{},{}],cs={};P.forEach(p=>{const x=SIGNS[moonAt(p.s).sign];cs[x]=(cs[x]||0)+1});for(const k in logs){const q=E[moonAt(num(k)).sign%4];[...logs[k].mood,...logs[k].body].forEach(x=>q[x]=(q[x]||0)+1)}
  const b=Object.entries(cs).sort((a,b)=>b[1]-a[1]);$('startsign').textContent=b.length?'Periods began with the moon in '+b.slice(0,5).map(([a,n])=>a+(n>1?` (${n})`:'')).join(', ')+'.':'';
  $('elpats').innerHTML=EL.map((x,i)=>{const e=Object.entries(E[i]).sort((a,b)=>b[1]-a[1]).slice(0,4);return `<div class="card"><strong>${x} moons</strong><p class="soft small" style="margin-top:2px">${[0,4,8].map(j=>SIGNS[i+j]).join(', ')}</p><p class="soft">${e.length?e.map(([a,b])=>esc(a)+' ('+b+')').join(', '):'Nothing logged yet'}</p></div>`}).join('')};
+/* health */
+const hv=(k,n)=>{const d=str(n);return logs[d]?.h?.[k]??meas[d]?.[k]},f1=(k,v)=>v.toLocaleString('en-US',{maximumFractionDigits:HM[k][4]});
+const phaseDay=n=>{let p=null;for(const x of A.P)if(x.s<=n)p=x;if(!p||n>A.t)return'';const L=p.len||A.L,d=n-p.s+1;return d>L||L>45||L<15?'':phaseOf(d,L,p.days)};
+const chipRow=(o,v,m)=>o.map(x=>`<button type="button" data-x="${x}" aria-pressed="${v===x}">${m?m(x):x}</button>`).join('');
+const hLoad=n=>{const h=logs[str(n)]?.h||{};hd={n,v:{...h,meds:[...(h.meds||[])]},dirty:false};['sleep','move','water','temp'].forEach(k=>$('h-'+k).value=h[k]??'')};
+const hForm=()=>{const v=hd.v;$('hday').textContent=hd.n===now()?'Today':fmt(hd.n,{weekday:'short',month:'short',day:'numeric'});$('hnext').disabled=hd.n>=now();$('hen').innerHTML=chipRow([1,2,3,4,5],v.energy);$('hpa').innerHTML=chipRow([0,1,2,3,4,5],v.pain);
+ const names=[...new Set([...care.meds.map(m=>m.n),...v.meds])];$('hmedbox').hidden=!names.length;$('hmed').innerHTML=names.map((m,i)=>`<button type="button" data-i="${i}" aria-pressed="${v.meds.includes(m)}">${esc(m)}</button>`).join('');$('hmed').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const m=names[+b.dataset.i];v.meds=v.meds.includes(m)?v.meds.filter(x=>x!==m):[...v.meds,m];hd.dirty=true;hForm()};$('hsave').disabled=!ready};
+const drawTrend=()=>{const svg=$('htrend'),w=svg.clientWidth||340,H=190,t=A.t,N=hr,g=N>90?7:N>30?3:1,B=[];for(let i=N-1;i>=0;i-=g){const x=[];let per=false;for(let j=0;j<g&&i-j>=0;j++){const n=t-i+j,v=hv(hm,n);if(v!=null)x.push(v);if(logs[str(n)]?.flow>1)per=true}B.push({v:x.length?mean(x):null,per,n:t-i})}
+ const vals=B.filter(b=>b.v!=null).map(b=>b.v),tmp=hm==='temp',lo=tmp&&vals.length?Math.floor(Math.min(...vals)-.5):0,hi=['energy','pain'].includes(hm)?5:Math.max(...vals,tmp?lo+2:1)*(tmp?1:1.08),x0=44,bw=(w-x0)/B.length,y=v=>150-(v-lo)/(hi-lo||1)*138;let h='';
+ for(const q of[lo,lo+(hi-lo)/2,hi]){h+=`<line x1="${x0}" x2="${w}" y1="${y(q)}" y2="${y(q)}" stroke="#2b4f58"/><text x="${x0-6}" y="${y(q)+4}" text-anchor="end">${f1(hm,q)}</text>`}
+ B.forEach((b,i)=>{const x=x0+i*bw;if(b.per)h+=`<rect x="${x}" y="154" width="${bw+.5}" height="6" fill="#ef5d70"/>`;if(b.v!=null)h+=`<rect x="${x+bw*.12}" y="${y(b.v)}" width="${bw*.76}" height="${Math.max(1.5,y(lo)-y(b.v))}" rx="${Math.min(3,bw/4)}" fill="#86d1c0"/>`});
+ h+=`<text x="${x0}" y="180">${fmt(t-N+1)}</text><text x="${w}" y="180" text-anchor="end">${fmt(t)}</text>`;svg.setAttribute('viewBox',`0 0 ${w} ${H}`);svg.innerHTML=h;
+ const raw=[];for(let n=t-N+1;n<=t;n++){const v=hv(hm,n);if(v!=null)raw.push(v)}$('hcap').textContent=raw.length?`${HM[hm][0]}: average ${f1(hm,mean(raw))} ${HM[hm][1]} over ${pl(raw.length,'logged day')}.${g>1?` Each bar averages ${g} days.`:''} Red marks period days.`+(['sleep','steps'].includes(hm)&&Object.keys(meas).length?' Imported sleep and steps are phone estimates.':''):`No ${HM[hm][0].toLowerCase()} logged in this stretch.`;svg.setAttribute('aria-label',$('hcap').textContent)};
+const phaseAvg=()=>{const o={};const D=new Set([...Object.keys(meas),...Object.keys(logs).filter(k=>logs[k].h)]);for(const d of D){const n=num(d),p=phaseDay(n);if(!p)continue;for(const k in HM){const v=hv(k,n);if(v!=null)((o[k]??={})[p]??=[]).push(v)}}return o};
+const summary=()=>{const t=A.t,L=['Cycle summary, '+fmt(t,{month:'long',day:'numeric',year:'numeric'})],P=A.P;if(P.length){L.push('',`Last period started: ${fmt(A.last.s,{month:'long',day:'numeric',year:'numeric'})}`);if(A.L6.length)L.push(`Typical cycle: ${A.L} days (last ${A.L6.length}: ${Math.min(...A.L6)} to ${Math.max(...A.L6)})`);L.push(`Typical period: ${A.D} days`,'Recent period starts: '+P.slice(-6).map(p=>fmt(p.s)).join(', '));if(A.ok.some((p,i)=>i>A.ok.length-7&&p.len>45))L.push('Gaps over 45 days may be periods that were not logged.')}
+ const C={};for(const k in logs)if(t-num(k)<183)[...logs[k].body,...logs[k].mood].forEach(x=>C[x]=(C[x]||0)+1);const top=Object.entries(C).sort((a,b)=>b[1]-a[1]).slice(0,8);if(top.length)L.push('','Symptoms logged in the last 6 months (days):',...top.map(([a,b])=>`- ${a}: ${b}`));
+ const av=[];for(const k of['sleep','energy','pain','move']){const x=[];for(let n=t-89;n<=t;n++){const v=hv(k,n);if(v!=null)x.push(v)}if(x.length)av.push(`- ${HM[k][0]}: ${f1(k,mean(x))} ${HM[k][1]} (${pl(x.length,'day')})`)}if(av.length)L.push('','Averages, last 90 days:',...av);
+ if(care.meds.length)L.push('','Medicines and supplements:',...care.meds.map(m=>`- ${m.n}${m.d?', '+m.d:''}`));if(care.a)L.push('','Allergies: '+care.a);if(care.c)L.push('','Conditions and history: '+care.c);if(care.q)L.push('','Questions:',care.q);return L.join('\n')};
+const drawHealth=()=>{if(!hd||!hd.dirty)hLoad(hd?hd.n:now());hForm();$('hmet').innerHTML=chipRow(Object.keys(HM),hm,k=>HM[k][0]);$('hran').innerHTML=chipRow([30,90,365],hr,x=>x===365?'1 year':x+' days');drawTrend();
+ const o=phaseAvg(),K=['per','fol','ov','lut'];$('hph').innerHTML='<tr><th></th><th>Period</th><th>After</th><th>Mid cycle</th><th>Before</th></tr>'+Object.keys(HM).filter(k=>o[k]).map(k=>`<tr><td>${HM[k][0]}</td>${K.map(p=>`<td>${o[k][p]?.length>2?f1(k,mean(o[k][p])):'–'}</td>`).join('')}</tr>`).join('');
+ const row=(a,b,t,i)=>`<li style="grid-template-columns:1fr auto"><span>${a}</span><button type="button" data-${t}="${i}" aria-label="Remove">Remove</button>${b?`<p style="grid-column:1/-1">${b}</p>`:''}</li>`;$('cmeds').innerHTML=care.meds.map((m,i)=>row(esc(m.n),esc(m.d),'m',i)).join('');$('cvis').innerHTML=care.visits.map((v,i)=>[v,i]).sort((a,b)=>a[0].d<b[0].d?-1:1).map(([v,i])=>row(fmt(num(v.d),{month:'short',day:'numeric',year:'numeric'})+(num(v.d)<A.t?', past':''),esc(v.w),'v',i)).join('');
+ for(const k of['a','c','q'])if(document.activeElement!==$('cn-'+k)&&!$('cn-'+k).dataset.d)$('cn-'+k).value=care[k];$('hsum').textContent=summary();['cn-s','hcopy'].forEach(i=>$(i).disabled=!ready);document.querySelectorAll('#cmf button,#cvf button').forEach(b=>b.disabled=!ready)};
+
 const drawSet=()=>{for(const[i,k]of[['c-cyc','cycle'],['c-len','period']])if(document.activeElement!==$(i))$(i).value=cfg[k];$('c-fert').checked=cfg.fert;$('c-pause').checked=cfg.pause;['c-cyc','c-len','c-fert','c-pause','wipe'].forEach(i=>$(i).disabled=!ready)};
 const draw=()=>{A=analyse();TABS.forEach(([k])=>$(k).hidden=k!==view);$('nav').innerHTML=TABS.map(([k,t,p])=>`<button data-v="${k}" ${k===view?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}</button>`).join('');
- ({today:drawToday,calendar:drawCal,insights:drawIns,sky:drawSky,settings:drawSet})[view]();$('past').querySelector('button').disabled=!ready;['su-start','pa-start','pa-end','b-date'].forEach(i=>$(i).max=str(A.t))};
+ ({today:drawToday,calendar:drawCal,insights:drawIns,health:drawHealth,sky:drawSky,settings:drawSet})[view]();$('past').querySelector('button').disabled=!ready;['su-start','pa-start','pa-end','b-date'].forEach(i=>$(i).max=str(A.t))};
 
 let tt;const toast=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4200)};
 const WHY='That did not save. Check your connection and try again.';
@@ -513,6 +565,18 @@ $('save').onclick=()=>busy($('save'),async()=>{await saveDraft();$('sheet').clos
 
 $('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;draw();scrollTo(0,0)}};
 $('cal').onclick=e=>{const b=e.target.closest('[data-n]');if(b&&!b.disabled)openDay(+b.dataset.n)};
+const saveCare=async c=>{const n={...care,...c};await col.doc('care').set(n);care=n;draw()};
+const pick=(id,k)=>$(id).onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=+b.dataset.x;if(hd.v[k]===x)delete hd.v[k];else hd.v[k]=x;hd.dirty=true;hForm()};pick('hen','energy');pick('hpa','pain');
+['sleep','move','water','temp'].forEach(k=>$('h-'+k).oninput=e=>{const x=e.target.value;if(x==='')delete hd.v[k];else hd.v[k]=+x;hd.dirty=true});
+const hSave=async()=>{if(!hd.dirty)return;const o=logs[str(hd.n)]||blank(),v={...hd.v};if(o.h?.steps!=null)v.steps=o.h.steps;await put(hd.n,{...o,h:v});hd.dirty=false};
+$('hform').onsubmit=e=>{e.preventDefault();busy($('hsave'),async()=>{await hSave();draw();toast('Saved')})};[['hprev',-1],['hnext',1]].forEach(([i,k])=>$(i).onclick=async()=>{if(!$('hform').reportValidity())return;const n=hd.n+k;try{await hSave();hLoad(n);hForm()}catch{toast(WHY)}});
+$('hmet').onclick=e=>{const b=e.target.closest('[data-x]');if(b){hm=b.dataset.x;drawHealth()}};$('hran').onclick=e=>{const b=e.target.closest('[data-x]');if(b){hr=+b.dataset.x;drawHealth()}};
+const addTo=(f,g)=>$(f).onsubmit=e=>{e.preventDefault();busy($(f).querySelector('button'),async()=>{await saveCare(g());$(f).reset();toast('Added')})};
+addTo('cmf',()=>({meds:[...care.meds,{n:$('cm-n').value.trim(),d:$('cm-d').value.trim()}]}));addTo('cvf',()=>({visits:[...care.visits,{d:$('cv-d').value,w:$('cv-w').value.trim()}]}));
+$('cmeds').onclick=e=>{const b=e.target.closest('[data-m]');if(b)busy(b,()=>saveCare({meds:care.meds.filter((_,i)=>i!==+b.dataset.m)}))};$('cvis').onclick=e=>{const b=e.target.closest('[data-v]');if(b)busy(b,()=>saveCare({visits:care.visits.filter((_,i)=>i!==+b.dataset.v)}))};
+['a','c','q'].forEach(k=>$('cn-'+k).oninput=e=>e.target.dataset.d='1');$('cnf').onsubmit=e=>{e.preventDefault();busy($('cn-s'),async()=>{await saveCare({a:$('cn-a').value,c:$('cn-c').value,q:$('cn-q').value});['a','c','q'].forEach(k=>delete $('cn-'+k).dataset.d);toast('Saved')})};
+$('hcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('hsum').textContent);toast('Summary copied')}catch{toast('Copying was blocked. Press and hold the text to select it.')}};
+{let w=0;const ro=new ResizeObserver(()=>{const c=$('htrend').clientWidth;if(c&&c!==w&&A&&view==='health'){w=c;drawTrend()}});ro.observe($('htrend'))}
 const step=k=>{const[y,m]=mon.split('-').map(Number);mon=new Date(Date.UTC(y,m-1+k,1)).toISOString().slice(0,7);drawCal()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('tonow').onclick=()=>{mon=null;drawCal()};
 $('openlog').onclick=()=>openDay(now());
@@ -534,23 +598,25 @@ $('birth').onsubmit=e=>{e.preventDefault();const v=$('b-city').value,c=CITY.find
  busy($('b-save'),async()=>{await col.doc('birth').set(d);editing=false;draw();scrollTo(0,0);toast('Birth chart saved')})};
 $('b-del').onclick=()=>busy($('b-del'),async()=>{await col.doc('birth').delete();editing=false;birth=null;fillBirth();draw();toast('Birth details removed')});
 $('imp').onclick=$('imp0').onclick=()=>$('impf').click();
-$('impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=await window.moonRestore(f);toast(`Restored ${pl(n,'day')}. Days you already changed here were kept.`)}catch{toast('That file could not be read as a Moon log backup.')}};
+$('impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=await window.moonRestore(f);toast(n?`Restored ${pl(n,'day')}. Days you already changed here were kept.`:'Imported')}catch{toast('That file could not be read as a Moon log backup.')}};
 let arm;$('wipe').onclick=()=>{const b=$('wipe');if(!arm){b.textContent='Tap again to delete everything';b.className='go';arm=setTimeout(()=>{arm=0;b.textContent='Delete all entries';b.className=''},5000);return}
  clearTimeout(arm);arm=0;busy(b,async()=>{try{for(const k of ids)await col.doc(k).delete();toast('All entries deleted')}finally{b.textContent='Delete all entries';b.className=''}})};
 
 const start=async s=>{
  if(s?.view&&TABS.some(t=>t[0]===s.view))view=s.view;if(s?.mon)mon=s.mon;
  for(const i in s?.f||{})if($(i))$(i).value=s.f[i];
+ if(s?.hd){hd=s.hd;['sleep','move','water','temp'].forEach(k=>$('h-'+k).value=hd.v[k]??'')}
  editing=!!s?.editing;if($('b-city').value==='other')$('b-other').hidden=false;
  draw();let pend=s?.draft;
- window.claude?.hot?.snapshot?.(()=>({view,mon,draft,editing,f:Object.fromEntries(['su-start','su-len','su-cyc','pa-start','pa-end','b-date','b-time','b-city','b-lat','b-lon','b-tz'].map(i=>[i,$(i).value]))}));
+ window.claude?.hot?.snapshot?.(()=>({view,mon,draft,editing,hd:hd?.dirty?hd:null,f:Object.fromEntries(['su-start','su-len','su-cyc','pa-start','pa-end','b-date','b-time','b-city','b-lat','b-lon','b-tz','cm-n','cm-d','cv-d','cv-w'].map(i=>[i,$(i).value]))}));
  const fail=m=>{if(!ready){problem=m;draw()}else toast(m)},slow=setTimeout(()=>fail('Still trying to reach your log. Check your connection.'),10000);
  const use=async n=>{try{return await window.claude?.use(n)}catch{return null}};
- use('downloads').then(d=>{if(!d)return;$('export').hidden=false;$('export').onclick=async()=>{try{await d.save({filename:`moon-log-${str(now())}.json`,data:JSON.stringify({settings:cfg,birth,days:logs},null,2)})}catch{toast('The download did not go through.')}}});
+ use('downloads').then(d=>{if(!d)return;$('export').hidden=false;$('export').onclick=async()=>{try{await d.save({filename:`moon-log-${str(now())}.json`,data:JSON.stringify({settings:cfg,birth,days:logs,measures:meas,care},null,2)})}catch{toast('The download did not go through.')}}});
  const[db,user]=await Promise.all([use('db'),use('user')]),id=user&&await user.id();
  if(!db||!id){clearTimeout(slow);return fail('Your log is not available here. This browser is not letting the app store data. Turn off private browsing and try again.')}
  col=db.collection('data/users/'+id);
- col.onSnapshot(q=>{const L={},own={};let c={},bd=null,hs={};ids=q.docs.map(x=>x.id);q.docs.forEach(x=>{if(x.id==='settings')c=x.data();else if(x.id==='birth')bd=okBirth(x.data());else if(x.id==='history')hs=x.data().days||{};else if(/^\d{4}-\d\d-\d\d$/.test(x.id))own[x.id]=clean(x.data())});
+ col.onSnapshot(q=>{const L={},own={};let c={},bd=null,hs={},ms={},cr=null;ids=q.docs.map(x=>x.id);q.docs.forEach(x=>{if(x.id==='settings')c=x.data();else if(x.id==='birth')bd=okBirth(x.data());else if(x.id==='measures')ms=x.data().days||{};else if(x.id==='care')cr=x.data();else if(x.id==='history')hs=x.data().days||{};else if(/^\d{4}-\d\d-\d\d$/.test(x.id))own[x.id]=clean(x.data())});
+  meas={};for(const k in ms)if(/^\d{4}-\d\d-\d\d$/.test(k))meas[k]=cleanH(ms[k]);care=cleanCare(cr);
   hist={};for(const k in hs)if(/^\d{4}-\d\d-\d\d$/.test(k)&&hs[k])hist[k]=clean(hs[k]);
   for(const[k,v]of Object.entries({...hist,...own}))if(!empty(v))L[k]=v;
   logs=L;birth=bd;cfg={cycle:clamp(c.cycle,15,90,28),period:clamp(c.period,1,14,5),fert:c.fert!==false,pause:c.pause===true,sky:c.sky==='vedic'?'vedic':'west'};
