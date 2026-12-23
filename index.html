@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Moon log</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';font-src 'self';img-src 'self' data: blob:;manifest-src 'self';worker-src 'self';connect-src 'none';form-action 'none';base-uri 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><meta name="theme-color" content="#0c2329">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Moon log"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>@font-face{font-family:Figtree;font-weight:400;src:url(figtree-latin-400-normal.woff2)}@font-face{font-family:Figtree;font-weight:500;src:url(figtree-latin-500-normal.woff2)}@font-face{font-family:Figtree;font-weight:600;src:url(figtree-latin-600-normal.woff2)}@font-face{font-family:Marcellus;src:url(marcellus-latin-400-normal.woff2)}@font-face{font-family:"Noto Sans Symbols";font-weight:500;src:url(noto-sans-symbols-symbols-500-normal.woff2)}</style>
+<style>
+:root{color-scheme:dark;--bg:#0c2329;--deep:#081a1f;--panel:#14323a;--line:#2b4f58;--ink:#f4ece0;--soft:#b3c6c6;--red:#ef5d70;--sea:#86d1c0;--moon:#f1e6d3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h2{font-size:30px}h3{font-size:21px}p{margin:0}[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:22px;border:1px solid var(--line);background:none;padding:8px 18px}
+.go{background:var(--red);border-color:var(--red);color:#26060c;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+input:not([type=checkbox]),textarea{width:100%;min-height:44px;background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:16px}
+label{display:block}.soft{color:var(--soft)}.small{font-size:14px}
+main{max-width:1000px;margin:auto;padding:0 max(16px,4vw)}
+section{padding-top:28px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main style="padding-top:env(safe-area-inset-top)"><p class="card small" id="inst" hidden style="margin-top:14px">Install this first: tap Share, then <strong>Add to Home Screen</strong>, and open Moon log from its icon. Entries made in the browser do not carry over to the icon.</p>
+
+<style>
+#today{display:grid;gap:8px 44px;justify-items:center;padding-top:14px}
+#ring{width:min(100%,430px);height:auto;display:block}
+.say{width:100%;max-width:470px;text-align:center}
+.say h1{font-size:clamp(40px,11vw,52px)}
+.say .lead{font-size:19px;margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0 26px}
+.read{border-top:1px solid var(--line);padding-top:18px;text-align:left;display:grid;gap:14px}
+.read p{margin-top:5px;color:var(--soft)}
+#setup,.card{background:var(--panel);border-radius:20px;padding:20px;text-align:left;width:100%}
+#setup{margin:20px 0 26px}
+.form{display:grid;gap:14px;margin-top:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+@media(min-width:760px){#today{grid-template-columns:1fr 1fr;align-items:center;min-height:calc(100vh - 110px)}.say{text-align:left}.acts{justify-content:flex-start}}
+</style>
+<section id="today">
+ <svg id="ring" viewBox="-215 -215 430 430" role="img" aria-label="Moon and cycle ring"></svg>
+ <div class="say">
+  <h1 id="head">Moon log</h1><p class="lead" id="lead">Opening your log…</p><p class="soft small" id="range"></p>
+  <div class="acts" id="acts" hidden><button class="go" id="quick"></button><button id="openlog">Log today</button></div>
+  <form id="setup" hidden><h3>Start with your last period</h3>
+   <div class="form"><label>First day of your last period<input type="date" id="su-start" required></label>
+   <div class="two"><label>Days it usually lasts<input type="number" id="su-len" min="1" max="14" value="5" required></label>
+   <label>Usual cycle, in days<input type="number" id="su-cyc" min="15" max="90" value="28" required></label></div>
+   <p class="soft small">A cycle runs from the first day of one period to the day before the next. Not sure? Leave 28.</p>
+   <button class="go">Start tracking</button><button type="button" id="imp0">Restore from a file</button></div></form>
+  <div class="read"><div><h3 id="moonname"></h3><p id="moontext"></p></div><div id="bodybox"><h3 id="phname"></h3><p id="phtext"></p></div><div id="mixbox"><h3 id="mixname"></h3><p id="mixtext"></p></div><div id="trbox"><h3 id="trname"></h3><p id="trtext"></p></div><button id="tosky" style="justify-self:start">See your full sky</button></div>
+ </div>
+</section>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.top div{display:flex;gap:6px}.sq{width:44px;padding:0;font-size:22px;line-height:1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:680px}
+.cal b{font-weight:500;font-size:13px;color:var(--soft);text-align:center;padding:4px 0}
+.cal button{border:2px solid transparent;border-radius:14px;padding:6px 0 4px;display:grid;justify-items:center;gap:2px;font-size:14px;min-height:62px;align-content:center;position:relative}
+.cal button:disabled{opacity:1}.cal svg{width:26px;height:26px}
+.cal .per{background:var(--red);color:#26060c;font-weight:600}.cal .spot{background:#5d2f3b}
+.cal .pred{border:2px dashed var(--red)}.cal .fert{background:#1d4c4e}.cal .ov{border:2px solid var(--sea)}
+.cal .now{outline:2px solid var(--ink);outline-offset:1px}
+.cal .has::after{content:"";position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;margin:16px 0 26px;font-size:14px;color:var(--soft)}
+.key span::before{content:"";display:inline-block;width:15px;height:15px;border-radius:5px;vertical-align:-2px;margin-right:7px;background:var(--c,none);border:var(--b,0)}
+</style>
+<section id="calendar" hidden>
+ <div class="top"><h2 id="month"></h2><div><button class="sq" id="prev" aria-label="Previous month">‹</button><button id="tonow">Today</button><button class="sq" id="next" aria-label="Next month">›</button></div></div>
+ <div class="cal" id="cal"></div>
+ <div class="key"><span style="--c:var(--red)">Period</span><span style="--c:#5d2f3b">Spotting</span><span class="kp" style="--b:2px dashed var(--red)">Predicted period</span><span class="kf" style="--c:#1d4c4e">Fertile estimate</span><span class="kf" style="--b:2px solid var(--sea)">Ovulation estimate</span></div>
+ <form class="card" id="past" style="max-width:680px"><h3>Add a past period</h3><p class="soft small" style="margin-top:6px">Two or three past periods make predictions yours instead of a 28 day guess.</p>
+  <div class="form"><div class="two"><label>First day<input type="date" id="pa-start" required></label><label>Last day<input type="date" id="pa-end" required></label></div><button>Add period</button></div></form>
+</section>
+
+<style>
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 30px}
+.nums strong{display:block;font:400 clamp(34px,10vw,52px)/1 Marcellus,Georgia,serif}
+.nums span{font-size:14px;color:var(--soft)}
+.bars{display:grid;gap:10px;margin:14px 0 8px}
+.bars div{display:grid;grid-template-columns:64px 1fr 34px;gap:10px;align-items:center;font-size:14px}
+.bars i{display:block;height:20px;border-radius:10px;background:#3a6b72;overflow:hidden}
+.bars i i{background:var(--red);border-radius:10px 0 0 10px}
+.block{margin-bottom:32px}.block p{margin-top:8px}
+.pats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+</style>
+<section id="insights" hidden><h2>Your patterns</h2>
+ <div class="nums" id="nums"></div>
+ <div class="block"><h3>Recent cycles</h3><div class="bars" id="bars"></div><p class="soft small" id="barnote"></p></div>
+ <div class="block" id="flagbox" hidden><h3>Worth knowing</h3><p id="flag"></p></div>
+ <div class="block"><h3>What shows up when</h3><div class="pats" id="pats"></div></div>
+ <div class="block"><h3>You and the moon</h3><p id="sync"></p></div>
+ <div class="block"><h3>Your logs by moon sign</h3><p class="soft small" id="startsign"></p><div class="pats" id="elpats"></div></div>
+</section>
+
+<style>
+.gl{font-family:"Noto Sans Symbols",Figtree,sans-serif}
+.cal small{font:12px "Noto Sans Symbols",sans-serif;margin-left:3px;opacity:.8}
+#skytop{display:grid;gap:8px 40px;align-items:center}
+#wheel{width:min(100%,460px);height:auto;display:block;margin:auto}
+.three{display:grid;gap:16px}.three p{color:var(--soft);margin-top:3px}
+.cols{display:grid;gap:30px 40px;margin-top:34px}
+.rows{list-style:none;margin:12px 0 0;padding:0}
+.rows li{display:grid;grid-template-columns:30px 1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+.rows .gl{font-size:20px;line-height:1}.rows em{font-style:normal;color:var(--red);font-size:14px}
+.rows p{grid-column:2/-1;color:var(--soft);font-size:15px}.rows.t li{grid-template-columns:1fr auto}.rows.t p{grid-column:1/-1}
+select{width:100%;min-height:44px;background:var(--deep);color:inherit;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:16px Figtree,sans-serif}
+@media(min-width:760px){#skytop,.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="sky" hidden><div class="top" style="flex-wrap:wrap"><h2>Your sky</h2><div class="chips" id="mode"><button data-m="west">Western</button><button data-m="vedic">Vedic</button></div></div>
+ <p id="skyoff" class="soft" hidden style="margin-top:12px">The planet calculator did not load. Check your connection and open this page again.</p>
+ <div id="skyon"><div id="skytop"><div><svg id="wheel" viewBox="-226 -226 452 452" role="img" aria-label="Astrology chart wheel"></svg><p class="soft small" id="wcap" style="text-align:center"></p></div>
+  <div class="three" id="three"></div></div>
+ <form class="card" id="birth" hidden style="max-width:680px;margin-top:20px"><h3>Your birth details</h3><div class="form">
+  <div class="two"><label>Birth date<input type="date" id="b-date" required></label><label>Birth time, if known<input type="time" id="b-time"></label></div>
+  <label>Birthplace<select id="b-city"></select></label>
+  <div id="b-other" class="form" hidden style="margin:0"><div class="two"><label>Latitude, south is minus<input type="number" id="b-lat" step="any" min="-66" max="66"></label><label>Longitude, west is minus<input type="number" id="b-lon" step="any" min="-180" max="180"></label></div><label>Time zone<select id="b-tz"></select></label></div>
+  <p class="soft small">Without a time, rising sign and houses are left out and the moon can be a few degrees off.</p>
+  <div class="acts" style="justify-content:flex-start;margin:0"><button class="go" id="b-save">Save birth chart</button><button type="button" id="b-cancel">Cancel</button><button type="button" id="b-del">Remove</button></div></div></form>
+
+<style>
+.si{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;max-width:520px;margin:auto}
+.si div{background:var(--panel);aspect-ratio:1;border-radius:8px;padding:6px;font-size:13px;line-height:1.3;overflow:hidden}
+.si .lag{outline:2px solid var(--red);outline-offset:-2px}.si small{color:var(--soft);font-size:13px;display:block}
+.si b{color:#ff8593;font-weight:600;display:block}.si span{display:block}
+.si .mid{grid-area:2/2/4/4;background:none;display:grid;place-content:center;text-align:center;aspect-ratio:auto;font-size:14px}
+.si .mid svg{width:64px;margin:0 auto 6px}
+.rows .on{background:var(--panel);border-radius:12px;padding-inline:12px;border-color:transparent}
+@media(min-width:760px){#vtop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+ <div id="vedic" hidden><div id="vtop" style="display:grid;gap:18px 40px;align-items:center"><div><div class="si" id="si"></div><p class="soft small" id="vcap" style="text-align:center;margin-top:8px"></p></div><div class="three" id="vthree"></div></div>
+  <div class="cols"><div><h3>Panchang right now</h3><ul class="rows t" id="pan"></ul></div>
+  <div id="vtrs"><h3>Today from your moon</h3><ul class="rows t" id="vtr"></ul></div>
+  <div id="dbox"><h3>Your dasha periods</h3><ul class="rows t" id="dasha"></ul></div>
+  <div><h3>Coming up</h3><ul class="rows t" id="vup"></ul></div>
+  <div id="vnat"><h3>Your Vedic chart</h3><ul class="rows t" id="vlist"></ul></div>
+  <div><h3>Planets today</h3><ul class="rows t" id="vnow"></ul></div></div></div>
+ <div class="cols" id="wcols"><div id="trs"><h3>Today for you</h3><ul class="rows t" id="trlist"></ul></div>
+  <div><h3>Planets today</h3><ul class="rows" id="nowlist"></ul></div>
+  <div><h3>Coming up</h3><ul class="rows t" id="uplist"></ul></div>
+  <div id="natbox"><h3>Your birth chart</h3><ul class="rows" id="natlist"></ul></div></div>
+ <div class="acts" style="justify-content:flex-start"><button id="b-edit">Edit birth details</button></div>
+ <p class="soft small"><span id="sysnote"></span> The meanings are astrological tradition, here for reflection and fun.</p></div>
+</section>
+
+<style>
+.sets{display:grid;gap:16px;margin-top:18px;max-width:680px}
+.tick{display:flex;gap:14px;align-items:flex-start;min-height:44px}
+.tick input{width:24px;height:24px;flex:none;accent-color:var(--red);margin:1px 0 0}
+.tick span span{display:block}
+</style>
+<section id="settings" hidden><h2>Settings</h2><div class="sets">
+ <div class="card"><h3>Starting numbers</h3><p class="soft small" style="margin:6px 0 14px">Used until your own logged cycles can replace them.</p>
+  <div class="two"><label>Cycle, in days<input type="number" id="c-cyc" min="15" max="90"></label><label>Period, in days<input type="number" id="c-len" min="1" max="14"></label></div></div>
+ <div class="card form" style="margin:0"><label class="tick"><input type="checkbox" id="c-fert"><span>Show fertile and ovulation estimates<span class="soft small">Calendar guesses only. Do not rely on them to prevent pregnancy.</span></span></label>
+  <label class="tick"><input type="checkbox" id="c-pause"><span>Pause predictions<span class="soft small">For pregnancy, hormonal birth control, or any time estimates don't apply.</span></span></label></div>
+ <div class="card"><h3>Your data</h3><p class="soft small" style="margin:6px 0 14px">Entries are stored only on this phone, in this app. Nothing is sent anywhere, so nobody can recover them for you. Removing the app or clearing its data deletes them. Save a backup now and then; the backup file is not locked.</p>
+  <div class="acts" style="justify-content:flex-start;margin:0"><button class="go" id="export" hidden>Save a backup</button><button id="imp">Restore from a file</button><input type="file" id="impf" accept=".json,application/json,text/plain" hidden><button id="wipe">Delete all entries</button></div><p class="soft small" id="bk" style="margin-top:12px"></p></div>
+ <p class="soft small">Moon log gives estimates, not medical advice or contraception. The moon readings are for fun.</p>
+</div></section>
+</main>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--deep);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(10px + env(safe-area-inset-bottom));z-index:2}
+nav button{flex:1;max-width:150px;border:0;border-radius:14px;display:grid;justify-items:center;gap:2px;font-size:13px;padding:6px 2px;color:var(--soft)}
+nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:var(--ink);background:var(--panel)}
+dialog{width:min(100%,600px);max-width:none;max-height:92dvh;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;background:var(--panel);color:var(--ink);padding:0;overflow:auto}
+dialog::backdrop{background:#041014cc}
+@media(min-width:700px){dialog{margin:auto;border-radius:24px}}
+.in{padding:20px 20px 0}fieldset{border:0;padding:0;margin:0 0 20px}legend{font-weight:600;padding:0;margin-bottom:9px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:8px 15px}
+.chips [aria-pressed=true]{background:var(--moon);border-color:var(--moon);color:#0c2329;font-weight:600}
+.chips.f [aria-pressed=true]{background:var(--red);border-color:var(--red);color:#26060c}
+.foot{position:sticky;bottom:0;background:var(--panel);display:flex;gap:10px;padding:12px 0 18px}.foot .go{flex:1}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--moon);color:#0c2329;border-radius:14px;padding:11px 18px;z-index:5;width:max-content;max-width:calc(100% - 32px)}
+</style>
+<nav id="nav"></nav>
+<dialog id="sheet" aria-labelledby="sdate"><div class="in"><div class="top"><h2 id="sdate" style="font-size:25px"></h2><div><button class="sq" id="sprev" aria-label="Day before">‹</button><button class="sq" id="snext" aria-label="Day after">›</button></div></div><p class="soft small" id="ssky" style="margin:-8px 0 18px"></p>
+<div id="groups"></div><fieldset><legend><label for="note">Note</label></legend><textarea id="note" rows="3" maxlength="4000"></textarea></fieldset>
+<div class="foot"><button id="cancel">Cancel</button><button class="go" id="save">Save</button></div></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="astronomy.js"></script>
+<script>
+/* On-phone storage: same small interface the app expects, backed by localStorage only. No network use. */
+{
+const KEY='moonlog.v1',subs=[];let S={};let ok=true;
+try{localStorage.setItem('moonlog.t','1');localStorage.removeItem('moonlog.t');S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){ok=false}
+const snap=()=>({docs:Object.keys(S).sort().map(id=>({id,exists:true,data:()=>S[id]})),metadata:{fromCache:false}});
+const commit=n=>{localStorage.setItem(KEY,JSON.stringify(n));S=n;const q=snap();subs.forEach(f=>f(q))};
+addEventListener('storage',e=>{if(e.key===KEY){S=JSON.parse(e.newValue||'{}');const q=snap();subs.forEach(f=>f(q))}});
+const col={doc:id=>({set:async d=>commit({...S,[id]:JSON.parse(JSON.stringify(d))}),delete:async()=>{const n={...S};delete n[id];commit(n)}}),onSnapshot:f=>{subs.push(f);f(snap())}};
+const save=async({filename,data})=>{const file=new File([data],filename,{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+ localStorage.setItem('moonlog.backup',String(Date.now()));window.moonBackup()};
+window.moonBackup=()=>{let t=0;try{t=+localStorage.getItem('moonlog.backup')}catch(e){}document.getElementById('bk').textContent=t?'Last backup: '+new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'No backup saved yet.'};
+window.moonRestore=async f=>{const j=JSON.parse(await f.text());if(!j||typeof j.days!=='object'||Array.isArray(j.days)||!j.days)throw 0;
+ const days={};for(const k in j.days)if(/^\d{4}-\d\d-\d\d$/.test(k)&&j.days[k]&&typeof j.days[k]==='object')days[k]=j.days[k];
+ const n={...S,history:{days:{...(S.history?.days||{}),...days}}};if(j.settings&&typeof j.settings==='object')n.settings=j.settings;if(j.birth)n.birth=j.birth;commit(n);return Object.keys(days).length};
+window.claude={use:async n=>!ok?null:n==='db'?{collection:()=>col}:n==='user'?{id:async()=>'me'}:n==='downloads'?{save}:null};
+window.moonBackup();
+const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;document.getElementById('inst').hidden=!!app;
+if(app)navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const DAY=864e5,num=s=>Date.parse(s+'T00:00:00Z')/DAY,str=n=>new Date(n*DAY).toISOString().slice(0,10);
+const now=()=>{const d=new Date;return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY};
+const fmt=(n,o={month:'short',day:'numeric'})=>new Intl.DateTimeFormat('en-US',{...o,timeZone:'UTC'}).format(n*DAY);
+const pl=(n,w)=>n+' '+w+(n===1?'':'s'),mean=a=>a.reduce((x,y)=>x+y,0)/a.length,clamp=(v,a,b,d)=>Number.isFinite(+v)&&+v>0?Math.min(b,Math.max(a,Math.round(+v))):d;
+
+/* moon: low precision solar and lunar longitude */
+const sky=ms=>{const d=ms/DAY+2440587.5-2451545,s=x=>Math.sin(x*Math.PI/180),M=357.529+.98560028*d,m=134.963+13.064993*d,D=297.85+12.190749*d,F=93.272+13.22935*d,
+ sun=280.459+.98564736*d+1.915*s(M)+.02*s(2*M),
+ lon=218.316+13.176396*d+6.289*s(m)+1.274*s(2*D-m)+.658*s(2*D)+.214*s(2*m)-.186*s(M)-.114*s(2*F),w=x=>(x%360+360)%360;
+ return{e:w(lon-sun),sign:Math.floor(w(lon)/30)}};
+const AE=window.Astronomy,W=x=>(x%360+360)%360;
+const moonSky=ms=>{if(!AE)return sky(ms);const d=new Date(ms),l=AE.EclipticGeoMoon(d).lon;return{e:W(l-AE.SunPosition(d).elon),sign:Math.floor(W(l)/30)}};
+const noon=n=>{const d=new Date(n*DAY);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),12).getTime()};
+const ved=()=>cfg.sky==='vedic'&&!!AE,AY=ms=>23.853+(ms-Date.UTC(2000,0,1,12))/DAY*.0139697/365.25;
+const moonAt=n=>{const u=n===now()?Date.now():noon(n),m=moonSky(u);if(ved())m.sign=Math.floor(W(AE.EclipticGeoMoon(new Date(u)).lon-AY(u))/30);return m};
+const near=(e,t)=>Math.abs((e-t+540)%360-180);
+const phaseName=e=>near(e,0)<7?'New moon':near(e,90)<7?'First quarter':near(e,180)<7?'Full moon':near(e,270)<7?'Last quarter':e<90?'Waxing crescent':e<180?'Waxing gibbous':e<270?'Waning gibbous':'Waning crescent';
+const lit=(e,R)=>{const wan=e>180,a=wan?360-e:e,rx=Math.abs(Math.cos(a*Math.PI/180))*R;return `<path ${wan?'transform="scale(-1 1)"':''} d="M0 ${-R}A${R} ${R} 0 0 1 0 ${R}A${rx} ${R} 0 0 ${a<90?0:1} 0 ${-R}Z"`};
+const mini=e=>`<svg viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10" fill="#081a1f" stroke="#45666d" stroke-width=".8"/>${lit(e,10)} fill="#f1e6d3"/></svg>`;
+const SIGNS=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+const SIGNTEXT=['Everything feels like a starting gun. Run toward one thing, not five.','Comfort is the whole agenda. Good food, soft fabric, no rushing.','Your group chat is about to hear all of it. Talk it out, then reread before you send.','Home is loud in your chest today. Call the person who knows you best.','Take up the room. Someone has been waiting for you to say it out loud.','A small tidy corner will do more for you than a grand plan.','You can see both sides. You are still allowed to pick one.','Feelings come with a basement today. Go down with a light on.','Restless in a good way. Take the long route and see who you meet.','Quiet, stubborn progress. Nobody has to clap for it to count.','Your odd idea is the right one. Write it down before it gets sensible.','Soft edges and vivid dreams. Leave yourself some blank space.'];
+const MOONTEXT={'New moon':'Dark sky, clean page.','Waxing crescent':'A sliver of light, and building.','First quarter':'Half lit and leaning forward.','Waxing gibbous':'Nearly there, and getting brighter.','Full moon':'Lights all the way up.','Waning gibbous':'Still bright, starting to let go.','Last quarter':'Half dark, a good time to edit.','Waning crescent':'Almost out. Rest counts as doing something.'};
+const PH={
+ per:['Period phase',['Your uterine lining is shedding, and estrogen and progesterone are at their low point. Warmth, water and a slower day are fair requests.','Prostaglandins are what make cramps cramp, and they tend to peak in the first day or two. Heat can help.','Low hormones can mean low battery. Cancel one thing.']],
+ fol:['Follicular phase',['Estrogen is climbing as your body readies an egg. Many people feel their energy pick up here.','Your lining is rebuilding from scratch. Not a bad week to start something yourself.','Rising estrogen can bring a clearer head and a better mood. Spend it on something you like.']],
+ ov:['Around ovulation',['By the estimate, an egg is released around now. Clear, stretchy fluid or a twinge on one side are common signs.','Estrogen peaks just before ovulation. Some people feel extra social, some feel nothing at all. Both are normal.']],
+ lut:['Luteal phase',['Progesterone takes the lead after ovulation. Feeling warmer, sleepier or hungrier is common.','If premenstrual symptoms visit you, the back half of this phase is when they tend to arrive. Log them and you will start to see your pattern.','Bodies often run slightly warmer now. If sleep is off, a cooler room may help.']],
+ late:['Past the estimate',['Cycles shift with stress, travel, illness and sleep, and an estimate can simply be off. If pregnancy is possible, a test is most reliable from the day your period was due.']]};
+
+/* astrology */
+const V='\uFE0E',SG=[...'♈♉♊♋♌♍♎♏♐♑♒♓'].map(c=>c+V),EL=['Fire','Earth','Air','Water'],BOD=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'],PG=Object.fromEntries([...'☉☽☿♀♂♃♄♅♆♇'].map((c,i)=>[BOD[i],c+V]));
+const CORE=['bold, direct, first through the door','steady, sensual, loyal to what lasts','curious, quick, many people in one','protective, intuitive, all heart under the shell','warm, proud, built to be seen','observant, useful, precise about what matters','fair, charming, tuned to other people','intense, private, allergic to small talk','restless, honest, always mid-adventure','ambitious, dry-witted, playing the long game','original, independent, for the collective','tender, imaginative, soaking up the room'];
+const HEART=['moving your body and saying it straight','good food, touch and nothing changing suddenly','talking it through, twice','home, family and being needed','being adored without having to ask','order, routine and a finished list','harmony, beauty and good company','total honesty and total trust','space, jokes and somewhere to go','a plan, a goal and some respect','room to think and friends who get it','quiet, music and water'];
+const MASK=['a spark who gets to the point','calm, grounded and hard to rush','chatty, bright and hard to pin down','gentle and a little guarded','radiant, with excellent entrances','composed, with sharp eyes','gracious and easy to like','magnetic and hard to read','open, funny and up for it','serious until the joke lands','cool, friendly and a bit unusual','soft-focus and dreamy'];
+const HOUSE=['self and body','money and worth','talking, learning and siblings','home and family','romance, play and creativity','work, health and routines','partnership','intimacy and shared resources','travel, study and belief','career and reputation','friends and community','rest, solitude and dreams'];
+const TT={Sun:"today's spotlight",Moon:'passing moods',Mercury:'conversation',Venus:'affection',Mars:'drive',Jupiter:'growth',Saturn:'discipline',Uranus:'surprise',Neptune:'imagination',Pluto:'deep change'};
+const NT={Sun:'your sense of self',Moon:'your emotional life',Mercury:'how you think',Venus:'how you love',Mars:'how you act',Jupiter:'your optimism',Saturn:'your limits',Rising:'how you show up'};
+const ASP=[[0,'conjunct','A merging of'],[60,'sextile','A small opening between'],[90,'square','Friction between'],[120,'trine','An easy flow between'],[180,'opposite','A tug of war between']];
+const MIX={per:['A spark in a low-battery week. Want things loudly, do them slowly.','Permission to be furniture. Blanket, snack, repeat.','Your head is busy while your body votes for the couch. Voice notes count as plans.','Everything is close to the surface. Let it move through without fixing it.'],
+ fol:['Fresh energy with somewhere to go. Say yes to the thing that scares you slightly.','A good stretch for building something you can touch.','Ideas arrive in pairs. Catch them, then choose one.','You are opening up again. Let someone in on it.'],
+ ov:['Main character weather. Use it kindly.','Magnetic, in a quiet and well-fed way.','You could talk to anyone today. Start with the person you keep thinking about.','Feelings and charm on full volume. Say the soft thing.'],
+ lut:['Short fuse, honest mouth. Take the walk before the text.','Nesting is a strategy. Finish, fold, close tabs.','Overthinking is looking for a hobby. Give it a crossword.','A tide coming in. Cry at the advert, then drink some water.']};
+const CITY=`Accra|5.6|-.19|Africa/Accra
+Atlanta, Georgia|33.75|-84.39|America/New_York
+Bloemfontein|-29.12|26.21|Africa/Johannesburg
+Boston, Massachusetts|42.36|-71.06|America/New_York
+Cape Town|-33.92|18.42|Africa/Johannesburg
+Charlotte, North Carolina|35.23|-80.84|America/New_York
+Chicago, Illinois|41.88|-87.63|America/Chicago
+Dallas, Texas|32.78|-96.8|America/Chicago
+Denver, Colorado|39.74|-104.99|America/Denver
+Detroit, Michigan|42.33|-83.05|America/Detroit
+Durban|-29.86|31.02|Africa/Johannesburg
+Fishers, Indiana|39.96|-86.01|America/Indiana/Indianapolis
+Gaborone|-24.65|25.91|Africa/Gaborone
+Harare|-17.83|31.05|Africa/Harare
+Houston, Texas|29.76|-95.37|America/Chicago
+Indianapolis, Indiana|39.77|-86.16|America/Indiana/Indianapolis
+Johannesburg|-26.2|28.05|Africa/Johannesburg
+Lagos|6.52|3.38|Africa/Lagos
+London|51.51|-.13|Europe/London
+Los Angeles, California|34.05|-118.24|America/Los_Angeles
+Miami, Florida|25.76|-80.19|America/New_York
+Nairobi|-1.29|36.82|Africa/Nairobi
+New York City|40.71|-74.01|America/New_York
+Philadelphia, Pennsylvania|39.95|-75.17|America/New_York
+Phoenix, Arizona|33.45|-112.07|America/Phoenix
+Polokwane|-23.9|29.45|Africa/Johannesburg
+Portland, Oregon|45.52|-122.68|America/Los_Angeles
+Pretoria|-25.75|28.23|Africa/Johannesburg
+Richmond, Virginia|37.54|-77.44|America/New_York
+San Francisco, California|37.77|-122.42|America/Los_Angeles
+Seattle, Washington|47.61|-122.33|America/Los_Angeles
+Toronto|43.65|-79.38|America/Toronto
+Washington, DC|38.91|-77.04|America/New_York`.split('\n').map(x=>x.split('|')).map(([n,a,o,z])=>({n,lat:+a,lon:+o,tz:z}));
+let birth=null,editing=false,natKey='',nat=null,evKey=0,evs=[];
+const lonOf=(b,d)=>b==='Moon'?W(AE.EclipticGeoMoon(d).lon):b==='Sun'?W(AE.SunPosition(d).elon):W(AE.Ecliptic(AE.GeoVector(b,d,true)).elon);
+const planets=ms=>BOD.map(b=>{const l=lonOf(b,new Date(ms)),k=lonOf(b,new Date(ms+DAY/4));return{b,l,s:Math.floor(l/30),retro:(k-l+540)%360-180<0}});
+const toUTC=(date,time,tz)=>{const w=Date.parse(`${date}T${time}:00Z`),off=u=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(u).map(x=>[x.type,+x.value]));return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-u};let u=w-off(w);return w-off(u)};
+const natal=()=>{if(!AE||!birth)return null;const k=JSON.stringify(birth);if(k===natKey)return nat;natKey=k;
+ try{const u=toUTC(birth.date,birth.time||'12:00',birth.tz),p=planets(u);let asc=null;
+  if(birth.time){const q=Math.PI/180,R=(AE.SiderealTime(new Date(u))*15+birth.lon)*q,E=AE.e_tilt(AE.MakeTime(new Date(u))).tobl*q;asc=W(Math.atan2(Math.cos(R),-(Math.sin(R)*Math.cos(E)+Math.tan(birth.lat*q)*Math.sin(E)))/q)}
+  nat={p,asc,u}}catch{nat=null}return nat};
+const houseOf=(s,N)=>(s-Math.floor(N.asc/30)+12)%12;
+const deg=l=>`${Math.floor(l%30)}° ${SIGNS[Math.floor(l/30)]}`;
+const transits=(T,N)=>{const pts=N.p.filter(x=>NT[x.b]).map(x=>[x.b,x.l]);if(N.asc!=null)pts.push(['Rising',N.asc]);const o=[];
+ T.forEach(t=>pts.forEach(([n,l])=>{if(n==='Moon'&&!birth.time)return;ASP.forEach(([a,w,f])=>{const x=Math.abs(near(t.l,l)-a),m=t.b==='Moon'?4:['Sun','Mercury','Venus','Mars'].includes(t.b)?2.5:1.5;if(x<=m)o.push({t:t.b,n,l,tl:t.l,x:x/m,orb:x,title:`${t.b} ${w} your ${n}`,text:`${f} ${TT[t.b]} and ${NT[n]}.`})})}));return o.sort((a,b)=>a.x-b.x)};
+const events=()=>{const t=now();if(evKey===t)return evs;evKey=t;const o=[],S=Date.now(),loc=ms=>{const d=new Date(ms);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY};
+ for(const[a,w]of[[0,'New moon'],[180,'Full moon']]){let d=new Date(S);for(let i=0;i<3;i++){const x=AE.SearchMoonPhase(a,d,40);if(!x)break;if(x.date-S<62*DAY)o.push([+x.date,`${w} in ${SIGNS[Math.floor(lonOf('Moon',x.date)/30)]}`,a?'Traditionally for release and seeing clearly.':'Traditionally for setting intentions.']);d=new Date(+x.date+DAY)}}
+ let p=planets(S);for(let i=1;i<=62;i++){const q=planets(S+i*DAY);q.forEach((x,j)=>{if(x.b==='Moon')return;const y=p[j],when=f=>{let a=S+(i-1)*DAY,b=a+DAY;for(let k=0;k<7;k++){const m=(a+b)/2;f(planets(m)[j])?b=m:a=m}return b};if(x.s!==y.s)o.push([when(z=>z.s===x.s),`${x.b} enters ${SIGNS[x.s]}`,x.b==='Sun'?`${SIGNS[x.s]} season begins.`:`A new flavor for ${TT[x.b]}.`]);if(x.retro!==y.retro)o.push([when(z=>z.retro===x.retro),`${x.b} turns ${x.retro?'retrograde':'direct'}`,x.retro?`Time to revisit ${TT[x.b]} rather than push it.`:`Forward motion again for ${TT[x.b]}.`])});p=q}
+ return evs=o.sort((a,b)=>a[0]-b[0]).slice(0,9).map(([m,...r])=>[loc(m),...r])};
+const spread=(a,g)=>{const p=a.map(x=>({...x,d:x.l})).sort((x,y)=>x.l-y.l);for(let k=0;k<60;k++)for(let i=0;i<p.length;i++){const x=p[i],y=p[(i+1)%p.length],q=W(y.d-x.d);if(q<g||q>350){const m=(g-(q>350?q-360:q))/2;x.d=W(x.d-m);y.d=W(y.d+m)}}return p};
+const drawWheel=(T,N,tr)=>{const z=N?.asc!=null?Math.floor(N.asc/30)*30:0,P=(l,r)=>{const a=(180+l-z)*Math.PI/180;return[(Math.cos(a)*r).toFixed(1),(-Math.sin(a)*r).toFixed(1)]},ln=(l,a,b,c,w=1)=>{const[x,y]=P(l,a),[u,v]=P(l,b);return`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${c}" stroke-width="${w}"/>`},tx=(l,r,t,c,s,k='gl')=>{const[x,y]=P(l,r);return`<text x="${x}" y="${y}" class="${k}" fill="${c}" font-size="${s}" text-anchor="middle" dominant-baseline="central">${t}</text>`};
+ let h='<circle r="222" fill="#14323a"/>';const fill=['#4a2c38','#24443a','#1f4a55','#183a4c'];
+ for(let i=0;i<12;i++){const[a,b]=P(i*30,222),[c,d]=P(i*30+30,222),[e,f]=P(i*30+30,184),[g,j]=P(i*30,184);h+=`<path d="M${a} ${b}A222 222 0 0 0 ${c} ${d}L${e} ${f}A184 184 0 0 1 ${g} ${j}Z" fill="${fill[i%4]}" stroke="#0c2329" stroke-width="2"/>`+tx(i*30+15,203,SG[i],'#f1e6d3',23)}
+ h+='<circle r="184" fill="#0c2329"/>';for(let i=0;i<12;i++)h+=ln(i*30,184,62,'#2b4f58');
+ h+=`<circle r="${N?140:62}" fill="none" stroke="#2b4f58"/><circle r="62" fill="#081a1f" stroke="#2b4f58"/>`;
+ if(N)tr.slice(0,4).forEach(x=>{const[a,b]=P(x.tl,140),[c,d]=P(x.l,140);h+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#86d1c0" stroke-width="1.5" opacity=".65"/>`});
+ spread(T,11).forEach(x=>h+=ln(x.l,184,176,'#f1e6d3',2)+tx(x.d,160,PG[x.b],'#f1e6d3',27));
+ if(N){spread(N.p,15).forEach(x=>h+=ln(x.l,140,133,'#ef5d70',2)+tx(x.d,114,PG[x.b],'#ff8593',27));
+  if(N.asc!=null){for(let i=0;i<12;i++)h+=tx(z+i*30+15,78,i+1,'#b3c6c6',13,'');h+=ln(N.asc,184,62,'#ef5d70',2.5)+tx(N.asc,45,'Rising','#ff8593',13,'')}}
+ const m=moonSky(Date.now());h+=`<circle r="24" fill="#123039"/>${lit(m.e,24)} fill="#f1e6d3"/>`;$('wheel').innerHTML=h};
+const drawSky=()=>{$('skyoff').hidden=!!AE;$('skyon').hidden=!AE;if(!AE)return;const vm=ved();$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.m==='vedic')===vm));$('skytop').hidden=$('wcols').hidden=vm;$('vedic').hidden=!vm;$('sysnote').textContent=vm?'Vedic positions use the sidereal zodiac with the Lahiri ayanamsa, mean lunar nodes and whole sign houses. Moon signs across the app follow this choice.':'Western positions use the tropical zodiac with whole sign houses. Moon signs across the app follow this choice.';
+ $('birth').hidden=!ready||(!!birth&&!editing);$('b-edit').hidden=!ready||!birth||editing;$('b-cancel').hidden=$('b-del').hidden=!birth;if(vm)return drawVedic();
+ const T=planets(Date.now()),N=natal(),tr=N?transits(T,N):[],li=(g,a,b,p)=>`<li>${g?`<span class="gl">${g}</span>`:''}<span>${a}</span><span class="soft small">${b}</span>${p?`<p>${p}</p>`:''}</li>`;
+ drawWheel(T,N,tr);$('wcap').textContent=N?'Pearl planets are in the sky now. Red planets are where they were when you were born.':'Where the planets are right now.';
+ const g=b=>N.p.find(x=>x.b===b);
+ $('three').innerHTML=N?[[`${PG.Sun}`,'Sun in '+SIGNS[g('Sun').s],'At your core: '+CORE[g('Sun').s]+'.'],[PG.Moon,'Moon in '+SIGNS[g('Moon').s],'What settles you: '+HEART[g('Moon').s]+'.'],...(N.asc!=null?[['',SIGNS[Math.floor(N.asc/30)]+' rising','First impression: '+MASK[Math.floor(N.asc/30)]+'.']]:[])].map(([s,a,b])=>`<div><h3>${s?`<span class="gl">${s}</span> `:''}${a}</h3><p>${b}</p></div>`).join(''):'<p style="font-size:18px">Add your birth details to see your chart, your rising sign and how today\'s planets touch it.</p>';
+ $('birth').hidden=!ready||(!!birth&&!editing);$('b-edit').hidden=!ready||!birth||editing;$('b-cancel').hidden=$('b-del').hidden=!birth;
+ $('trs').hidden=$('natbox').hidden=!N;
+ if(N){const mh=N.asc!=null?li('',`Moon in your ${ord(houseOf(T[1].s,N)+1)} house`,'',`Attention drifts to ${HOUSE[houseOf(T[1].s,N)]}.`):'';
+  $('trlist').innerHTML=mh+(tr.slice(0,5).map(x=>li('',x.title,x.orb<.1?'exact':x.orb.toFixed(1)+'° off',x.text)).join('')||li('','A quiet sky','','No close contacts to your chart today.'));
+  $('natlist').innerHTML=(N.asc!=null?li(SG[Math.floor(N.asc/30)],'Rising',deg(N.asc)):'')+N.p.map(x=>li(PG[x.b],x.b+(x.retro?' <em>retrograde</em>':''),deg(x.l),N.asc!=null?`${ord(houseOf(x.s,N)+1)} house: ${HOUSE[houseOf(x.s,N)]}`:'')).join('')}
+ $('nowlist').innerHTML=T.map(x=>li(PG[x.b],x.b+(x.retro?' <em>retrograde</em>':''),deg(x.l))).join('');
+ $('uplist').innerHTML=events().map(([n,a,b])=>li('',a,fmt(n),b)).join('')};
+const ord=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');
+const fillBirth=()=>{const c=birth&&CITY.find(x=>x.n===birth.place);$('b-date').value=birth?.date||'';$('b-time').value=birth?.time||'';$('b-city').value=birth?(c?c.n:'other'):'';$('b-lat').value=birth?.lat??'';$('b-lon').value=birth?.lon??'';$('b-tz').value=birth?.tz||'America/New_York';$('b-other').hidden=$('b-city').value!=='other'};
+const okBirth=d=>{if(!d||!/^\d{4}-\d\d-\d\d$/.test(d.date)||!Number.isFinite(d.lat)||!Number.isFinite(d.lon))return null;try{new Intl.DateTimeFormat('en',{timeZone:d.tz})}catch{return null}return{date:d.date,time:/^\d\d:\d\d$/.test(d.time)?d.time:'',place:String(d.place||''),lat:d.lat,lon:d.lon,tz:d.tz}};
+
+/* Vedic: sidereal zodiac, Lahiri ayanamsa, mean lunar nodes, whole sign houses */
+const RASHI=['Mesha','Vrishabha','Mithuna','Karka','Simha','Kanya','Tula','Vrischika','Dhanu','Makara','Kumbha','Meena'];
+const NAK=`Ashwini|a horse's head|quick to start, quick to help
+Bharani|a womb|carries heavy things and brings them to life
+Krittika|a flame|sharp, honest, burns off what is false
+Rohini|a cart|lush, magnetic, makes things grow
+Mrigashira|a deer's head|gentle and always searching
+Ardra|a teardrop|storms, then clears the air
+Punarvasu|a quiver of arrows|comes back, begins again
+Pushya|a flower|nourishing and steady
+Ashlesha|a coiled serpent|perceptive, private, hypnotic
+Magha|a throne|proud of its roots and its ancestors
+Purva Phalguni|a hammock|pleasure, romance, rest
+Uttara Phalguni|a bed|loyal, generous, keeps its promises
+Hasta|an open hand|skilled, clever, good with details
+Chitra|a bright jewel|designs beautiful things
+Swati|a young shoot in the wind|independent and flexible
+Vishakha|a triumphal arch|locks on to a goal
+Anuradha|a lotus|devoted friend, blooms anywhere
+Jyeshtha|an umbrella|protective elder energy
+Mula|a tied bunch of roots|digs to the bottom of things
+Purva Ashadha|a fan|confident and hard to discourage
+Uttara Ashadha|an elephant's tusk|wins slowly and for good
+Shravana|an ear|listens, learns, connects
+Dhanishta|a drum|rhythm, ambition, generosity
+Shatabhisha|an empty circle|a private healer and truth seeker
+Purva Bhadrapada|the front of a cot|intense and idealistic
+Uttara Bhadrapada|the back of a cot|deep, calm, wise
+Revati|a fish|kind guide at the end of the road`.split('\n').map(x=>x.split('|'));
+const DL=[['Ketu',7,'letting go, instinct and turning inward'],['Venus',20,'love, art, comfort and relationships'],['Sun',6,'identity, confidence and being seen'],['Moon',10,'feelings, home and care'],['Mars',7,'drive, courage and conflict'],['Rahu',18,'ambition, foreign places and the unconventional'],['Jupiter',16,'learning, growth, teachers and meaning'],['Saturn',19,'work, patience and responsibility'],['Mercury',17,'skills, study, trade and conversation']];
+const TITHI=['Pratipada','Dwitiya','Tritiya','Chaturthi','Panchami','Shashthi','Saptami','Ashtami','Navami','Dashami','Ekadashi','Dwadashi','Trayodashi','Chaturdashi'];
+const YOGA='Vishkambha,Priti,Ayushman,Saubhagya,Shobhana,Atiganda,Sukarma,Dhriti,Shula,Ganda,Vriddhi,Dhruva,Vyaghata,Harshana,Vajra,Siddhi,Vyatipata,Variyana,Parigha,Shiva,Siddha,Sadhya,Shubha,Shukla,Brahma,Indra,Vaidhriti'.split(',');
+const VARA=['Ravivara','Somavara','Mangalavara','Budhavara','Guruvara','Shukravara','Shanivara'];
+const TARA=[['Janma','Your own star again. Keep it simple and stay close to yourself.'],['Sampat','Traditionally a day for gain and good use of resources.'],['Vipat','Traditionally a day to slow down and double-check.'],['Kshema','Traditionally a day of comfort and wellbeing.'],['Pratyari','Traditionally a day of friction. Choose your battles.'],['Sadhaka','Traditionally a day for getting things done.'],['Vadha','Traditionally a day to rest and not force things.'],['Mitra','Traditionally a friendly day. Reach out.'],['Parama Mitra','Traditionally a very friendly day. Lean on your people.']];
+const VBODY={per:'Ayurveda links the period itself with vata: movement and release. Its tradition favors warmth and rest.',fol:'Ayurveda links the days after a period with kapha: building and steadiness.',ov:'Ayurveda links the middle of the cycle with rising pitta: heat and intensity.',lut:'Ayurveda links the days before a period with pitta: warmth, focus and a shorter fuse.'};
+const VAB={Sun:'Su',Moon:'Mo',Mercury:'Me',Venus:'Ve',Mars:'Ma',Jupiter:'Ju',Saturn:'Sa',Rahu:'Ra',Ketu:'Ke'};
+const nakOf=l=>{const x=l/(40/3),i=Math.floor(x);return{i,f:x-i,pada:Math.floor((x-i)*4)+1}};
+const vplanets=ms=>{const a=AY(ms),d=(ms-Date.UTC(2000,0,1,12))/DAY,ra=W(125.0445-.0529539*d-a),o=planets(ms).slice(0,7).map(x=>{const l=W(x.l-a);return{...x,l,s:Math.floor(l/30)}});return[...o,{b:'Rahu',l:ra,s:Math.floor(ra/30)},{b:'Ketu',l:W(ra+180),s:Math.floor(W(ra+180)/30)}]};
+const vnatal=()=>{const N=natal();return N&&{p:vplanets(N.u),asc:N.asc==null?null:W(N.asc-AY(N.u)),u:N.u}};
+const pang=ms=>{const d=new Date(ms),m=AE.EclipticGeoMoon(d).lon,s=AE.SunPosition(d).elon,a=AY(ms);return{t:Math.floor(W(m-s)/12),n:Math.floor(W(m-a)/(40/3)),y:Math.floor(W(m+s-2*a)/(40/3))}};
+const tithiName=t=>t===14?'Purnima, the full moon':t===29?'Amavasya, the new moon':(t<15?'Shukla ':'Krishna ')+TITHI[t%15];
+const until=k=>{const S=Date.now(),v=pang(S)[k];let a=S,b=S;while(pang(b)[k]===v&&b<S+2*DAY){a=b;b+=36e5}for(let i=0;i<8;i++){const m=(a+b)/2;pang(m)[k]===v?a=m:b=m}return'until '+new Intl.DateTimeFormat('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}).format(b)};
+const YR=365.25*DAY,dashas=V=>{const m=V.p[1],k=nakOf(m.l),i=k.i%9;let t=V.u-k.f*DL[i][1]*YR;return Array.from({length:9},(_,j)=>{const d=DL[(i+j)%9],a=t;t+=d[1]*YR;let q=a;const sub=Array.from({length:9},(_,x)=>{const e=DL[(i+j+x)%9],b=q;q+=d[1]*e[1]/120*YR;return{n:e[0],th:e[2],a:b,z:q}});return{n:d[0],th:d[2],a,z:t,sub}})};
+const my=t=>new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric'}).format(t);
+const from=(s,V)=>(s-V.p[1].s+12)%12,GOODM=[0,2,5,6,9,10];
+let vk=0,vev=[];
+const vevents=()=>{const t=now();if(vk===t)return vev;vk=t;const S=Date.now(),o=[],loc=ms=>{const d=new Date(ms);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY};
+ for(const[e,a,b]of[[0,'Amavasya','New moon. Traditionally for ancestors and quiet.'],[180,'Purnima','Full moon. Traditionally for gratitude and fullness.'],[120,'Shukla Ekadashi begins','Eleventh lunar day, traditionally set aside for reflection.'],[300,'Krishna Ekadashi begins','Eleventh lunar day, traditionally set aside for reflection.']]){let d=new Date(S);for(let i=0;i<2;i++){const x=AE.SearchMoonPhase(e,d,40);if(!x||x.date-S>45*DAY)break;o.push([+x.date,a,b]);d=new Date(+x.date+DAY)}}
+ let p=vplanets(S);for(let i=1;i<=45;i++){const q=vplanets(S+i*DAY);q.forEach((x,j)=>{if(x.b==='Moon'||x.s===p[j].s)return;let a=S+(i-1)*DAY,b=a+DAY;for(let k=0;k<7;k++){const m=(a+b)/2;vplanets(m)[j].s===x.s?b=m:a=m}o.push([b,`${x.b} enters ${SIGNS[x.s]}`,x.b==='Sun'?`${RASHI[x.s]} Sankranti, the start of a solar month.`:`${RASHI[x.s]} in the Vedic zodiac.`])});p=q}
+ return vev=o.sort((a,b)=>a[0]-b[0]).map(([m,...z])=>[loc(m),...z])};
+const drawVedic=()=>{const S=Date.now(),T=vplanets(S),V=vnatal(),c=pang(S),li=(a,b,p,on)=>`<li${on?' class="on"':''}><span>${a}</span><span class="soft small">${b}</span>${p?`<p>${p}</p>`:''}</li>`,cap=x=>x[0].toUpperCase()+x.slice(1);
+ const L=V?.asc!=null?Math.floor(V.asc/30):null,house=s=>(s-(L??V.p[1].s)+12)%12,pos=[[1,2],[1,3],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[3,1],[2,1],[1,1]];
+ $('si').innerHTML=pos.map(([y,x],i)=>`<div style="grid-area:${y}/${x}" class="${i===L?'lag':''}"><small>${SIGNS[i].slice(0,3)}${V?' '+(house(i)+1):''}</small>${V?`<b>${(i===L?'La ':'')+V.p.filter(q=>q.s===i).map(q=>VAB[q.b]).join(' ')}</b>`:''}<span>${T.filter(q=>q.s===i).map(q=>VAB[q.b]).join(' ')}</span></div>`).join('')+`<div class="mid">${mini(moonSky(S).e)}${NAK[c.n][0]}<span class="soft small">moon today</span></div>`;
+ $('vcap').textContent=V?`Red: your birth planets. Pearl: today. Numbers are houses${L==null?' counted from your moon':', and La is your lagna, or rising sign'}.`:'Where the planets are now in the Vedic zodiac.';
+ const n=V&&nakOf(V.p[1].l),nn=n&&NAK[n.i];
+ $('vthree').innerHTML=V?[[`Moon in ${SIGNS[V.p[1].s]}`,`${RASHI[V.p[1].s]} rashi, the sign Vedic astrology puts first. What settles you: ${HEART[V.p[1].s]}.`],...(L==null?[]:[[`${SIGNS[L]} lagna`,`${RASHI[L]} rising. First impression: ${MASK[L]}.`]]),[`${nn[0]} nakshatra`,`Your birth star, pada ${n.pada}, ruled by ${DL[n.i%9][0]}. Its symbol is ${nn[1]}: ${nn[2]}.`],[`Sun in ${SIGNS[V.p[0].s]}`,`At your core: ${CORE[V.p[0].s]}.`]].map(([a,b])=>`<div><h3>${a}</h3><p>${b}</p></div>`).join(''):'<p style="font-size:18px">Add your birth details to see your rashi, birth star and dasha periods.</p>';
+ $('pan').innerHTML=li(tithiName(c.t),until('t'),`Tithi, the lunar day: ${c.t<15?'the waxing half':'the waning half'}.`)+li(NAK[c.n][0],until('n'),`Nakshatra. Symbol: ${NAK[c.n][1]}. ${cap(NAK[c.n][2])}.`)+li(YOGA[c.y],until('y'),'Yoga, from the sun and moon together.')+li(VARA[new Date().getDay()],'today','Vara, the weekday. Traditionally it turns over at sunrise.');
+ ['vtrs','vnat'].forEach(i=>$(i).hidden=!V);$('dbox').hidden=!V||L==null;
+ if(V){const h=from(T[1].s,V),t=TARA[((c.n-n.i+27)%27)%9],sat=from(T[6].s,V),ss=[11,0,1].indexOf(sat);
+  $('vtr').innerHTML=li(`Moon in the ${ord(h+1)} from your moon`,GOODM.includes(h)?'supportive':'go gently',`Attention drifts to ${HOUSE[h]}.`)+li(`${t[0]} tara`,'',t[1])+li(`Jupiter in the ${ord(from(T[5].s,V)+1)}`,SIGNS[T[5].s],`Growth through ${HOUSE[from(T[5].s,V)]}.`)+li(`Saturn in the ${ord(sat+1)}`,SIGNS[T[6].s],`Slow, steady lessons in ${HOUSE[sat]}.`)+li('Sade Sati',ss<0?'not active':['first','middle','last'][ss]+' phase',ss<0?'Saturn is not in the signs around your moon.':'Saturn is passing near your moon, traditionally a maturing stretch.');
+  if(L!=null){const D=dashas(V),cur=D.find(d=>S<d.z);$('dasha').innerHTML=D.filter(d=>d.a<V.u+90*YR).map(d=>li(d.n,`${my(Math.max(d.a,V.u))} to ${my(d.z)}`,d===cur?`Your current major period: ${d.th}.`:'',d===cur)+(d===cur?d.sub.filter(x=>x.z>S).slice(0,3).map((x,i)=>li(`${d.n}, ${x.n}`,`${i?'from '+my(x.a):'now, until '+my(x.z)}`,`Sub-period: ${x.th}.`)).join(''):'')).join('')}
+  const row=(b,l,s)=>{const k=nakOf(l);return li(b,`${Math.floor(l%30)}° ${SIGNS[s]}`,`${NAK[k.i][0]}, pada ${k.pada}. ${cap(ord(house(s)+1))} house. Navamsa: ${SIGNS[Math.floor(l*9/30)%12]}.`)};
+  $('vlist').innerHTML=(L!=null?row('Lagna',V.asc,L):'')+V.p.map(x=>row(x.b+(x.retro?' <em>retrograde</em>':''),x.l,x.s)).join('')}
+ $('vnow').innerHTML=T.map(x=>li(x.b+(x.retro?' <em>retrograde</em>':''),`${Math.floor(x.l%30)}° ${SIGNS[x.s]}`,NAK[nakOf(x.l).i][0])).join('');
+ $('vup').innerHTML=vevents().map(([n,a,b])=>li(a,fmt(n),b)).join('')};
+const setMode=m=>{if(ready)saveCfg({sky:m});else{cfg={...cfg,sky:m};draw()}};
+
+const GROUPS=[['flow','Flow',['None','Spotting','Light','Medium','Heavy']],
+ ['mood','Mood',['Calm','Happy','Energized','Focused','Tired','Irritable','Anxious','Sad','Sensitive','Foggy','Tearful','Mood swings','Obsessive thoughts','Self-critical','Panic']],
+ ['body','Body',['Cramps','Bloating','Headache','Tender breasts','Back pain','Acne','Nausea','Cravings','Insomnia','Digestive upset']],
+ ['fluid','Cervical fluid',['Dry','Sticky','Creamy','Stretchy']],
+ ['sex','Intimacy',['Protected sex','Unprotected sex','High drive','Low drive','Solo','Emergency contraception']]];
+const TABS=[['today','Today','<path d="M19 14.5A8 8 0 1 1 9.500 5a6.500 6.500 0 0 0 9.500 9.500Z"/>'],['calendar','Calendar','<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'],['insights','Patterns','<path d="M5 20v-6M12 20V5M19 20v-10"/>'],['sky','Sky','<circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="3.500" transform="rotate(-25 12 12)"/>'],['settings','Settings','<path d="M4 8h9M19 8h1M4 16h2M12 16h8"/><circle cx="16" cy="8" r="2.500"/><circle cx="9" cy="16" r="2.500"/>']];
+
+/* hist: imported days kept in one document; a day document of the same date replaces it */
+let logs={},hist={},ids=[],cfg={cycle:28,period:5,fert:true,pause:false,sky:'west'},col=null,ready=false,problem='',view='today',mon=null,draft=null,A;
+const list=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):[];
+const clean=d=>({flow:clamp(d.flow,0,4,0),mood:list(d.mood),body:list(d.body),sex:list(d.sex),fluid:typeof d.fluid==='string'?d.fluid:'',note:typeof d.note==='string'?d.note:''});
+const blank=()=>clean({}),empty=d=>!d.flow&&!d.mood.length&&!d.body.length&&!d.sex.length&&!d.fluid&&!d.note.trim();
+
+const analyse=()=>{
+ const t=now(),P=[];
+ Object.keys(logs).filter(k=>logs[k].flow>1).map(num).filter(n=>n<=t).sort((a,b)=>a-b).forEach(n=>{const l=P[P.length-1];l&&n-l.e<=3?l.e=n:P.push({s:n,e:n})});
+ P.forEach((p,i)=>{if(P[i+1])p.len=P[i+1].s-p.s;p.days=p.e-p.s+1});
+ const ok=P.filter(p=>p.len>=10&&p.len<=90),L6=ok.slice(-12).map(p=>p.len),last=P[P.length-1];
+ const done=P.filter(p=>p.e<t-2).slice(-6).map(p=>p.days);
+ const md=a=>{const b=[...a].sort((x,y)=>x-y),h=b.length>>1;return b.length%2?b[h]:(b[h-1]+b[h])/2},mid=L6.length?md(L6):0,L=L6.length?Math.round(mid):cfg.cycle,D=done.length?Math.max(1,Math.round(mean(done))):cfg.period;
+ const spread=L6.length>1?Math.min(10,1.5*md(L6.map(x=>Math.abs(x-mid)))):0;
+ const r={t,P,ok,L6,done,last,L,D,spread,pred:new Set,fert:new Set,ov:new Set};
+ if(!last)return r;
+ r.day=t-last.s+1;r.next=last.s+L;r.o=r.next-14;r.late=t-r.next;r.stale=r.day>90;r.inPer=t-last.e<=(logs[str(t)]?0:1)&&t-last.s<Math.max(D,last.days);
+ if(!cfg.pause&&!r.stale){
+  for(let i=0;i<D;i++)if(last.s+i>=t&&t-last.e<=1)r.pred.add(last.s+i);
+  const base=Math.max(r.next,t);
+  for(let k=0;k<13;k++){const s=base+k*L;for(let i=0;i<D;i++)r.pred.add(s+i);if(cfg.fert){const o=k?s-14:r.o;r.ov.add(o);for(let i=0;i<6;i++)if(o-i>last.e)r.fert.add(o-i)}}
+ }
+ return r};
+const phaseOf=(day,L,D)=>day<=D?'per':day<L-14?'fol':day<=L-12?'ov':'lut';
+
+const drawToday=()=>{
+ const t=A.t,m=moonAt(t),has=!!A.last,name=phaseName(m.e),live=has&&!cfg.pause&&!A.stale;
+ const N=live?Math.max(A.L,Math.min(A.day,90)):28;let dots='';
+ for(let i=0;i<N;i++){const a=i/N*2*Math.PI-Math.PI/2,x=(Math.cos(a)*190).toFixed(1),y=(Math.sin(a)*190).toFixed(1),n=live?A.last.s+i:0,cur=live&&n===t;
+  const per=live&&(logs[str(n)]?.flow>1||(n>=t&&A.pred.has(n)&&n<A.next)),fe=live&&A.fert.has(n),r=Math.min(6.5,190*Math.PI/N*.72);
+  dots+=cur?`<circle cx="${x}" cy="${y}" r="13" fill="${per?'#ef5d70':'#f4ece0'}"/><circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#f4ece0" stroke-width="2"/>`:`<circle cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="${per?'#ef5d70':fe?'#86d1c0':live&&n<t?'#6d9096':'#2f5560'}"/>`}
+ const craters=[[-42,-52,25],[18,-70,14],[48,-22,31],[-62,18,18],[-12,24,37],[52,52,21],[-34,76,16],[14,92,11],[84,12,12],[-84,-22,11]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#d3c4ae" opacity=".6"/><path d="M${x-r} ${y}a${r} ${r} 0 0 0 ${2*r} 0" fill="none" stroke="#fff8ea" stroke-width="2" opacity=".6"/>`).join('');
+ const stars=[[-165,-60],[150,-95],[160,70],[-150,95],[-95,-140],[100,140],[-60,158],[62,-158]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.4:2.4}" fill="#f4ece0" opacity=".75"/>`).join('');
+ $('ring').innerHTML=`<defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbf4e6"/><stop offset="1" stop-color="#dccbb2"/></linearGradient><clipPath id="mc">${lit(m.e,128)}/></clipPath></defs>${stars}<circle r="128" fill="#123039"/><circle r="128" fill="none" stroke="#2b4f58" stroke-width="1.500"/><g clip-path="url(#mc)"><circle r="129" fill="url(#mg)"/>${craters}</g>${dots}`;
+ $('ring').setAttribute('aria-label',name+(live?`, cycle day ${A.day} of about ${A.L}`:''));
+ $('moonname').textContent=`${name} in ${SIGNS[m.sign]}`;$('moontext').textContent=MOONTEXT[name]+' '+SIGNTEXT[m.sign];
+ let h='Moon log',l=problem||'Opening your log…',r='',ph='';
+ if(ready){
+  if(!has){h='Hello';l='Tell me about your last period and the ring fills in.'}
+  else if(A.stale){h='Welcome back';l=`Your last logged period began ${fmt(A.last.s,{month:'long',day:'numeric'})}.`;r='Log or add a period to restart predictions.'}
+  else{h='Day '+A.day;
+   if(cfg.pause){l='Predictions are paused.'}
+   else if(A.inPer){l=`Period day ${A.day}`;r=`Next one estimated around ${fmt(A.next)}`;ph='per'}
+   else if(A.late>=0){l=A.late?`${pl(A.late,'day')} past the estimate`:'Your period is due today';r=`Estimated for ${fmt(A.next)}`;ph=A.late?'late':'lut'}
+   else{const w=A.L6.length>2?Math.max(1,Math.round(A.spread)):3;l=`Period in about ${pl(-A.late,'day')}`;r=`Likely ${fmt(A.next-w)} to ${fmt(A.next+w)}`+(A.L6.length<3?'. A rough guess until three cycles are logged.':'');ph=phaseOf(A.day,A.L,0)}
+   if(ph==='ov'&&!cfg.fert)ph='fol'}}
+ const NC=natal(),mix=ph==='late'?'lut':ph,PN={per:'Period',fol:'Follicular',ov:'Ovulation',lut:'Luteal'};
+ $('mixbox').hidden=!ph;if(ph){$('mixname').textContent=`${ph==='late'?'Waiting':PN[mix]} phase, ${EL[m.sign%4].toLowerCase()} moon`;$('mixtext').textContent=MIX[mix][m.sign%4]}
+ const top=NC&&transits(planets(Date.now()),NC)[0];$('trbox').hidden=!top;if(ved()){const V=vnatal(),g=pang(Date.now());$('trbox').hidden=false;$('trname').textContent=NAK[g.n][0]+' nakshatra';$('trtext').textContent=`${tithiName(g.t)}. The moon's star today: ${NAK[g.n][2]}.`+(V?` It is in the ${ord(from(m.sign,V)+1)} sign from your birth moon, so attention drifts to ${HOUSE[from(m.sign,V)]}.`:'')+(ph?' '+VBODY[mix]:'')}else if(top){$('trname').textContent=top.title;$('trtext').textContent=top.text+(NC.asc!=null?` The moon is in your ${ord(houseOf(m.sign,NC)+1)} house, so attention drifts to ${HOUSE[houseOf(m.sign,NC)]}.`:'')}
+ $('tosky').textContent=birth?'See your full sky':'Add your birth chart';
+ $('head').textContent=h;$('lead').textContent=l;$('range').textContent=r;
+ $('setup').hidden=!ready||has;$('acts').hidden=!ready||!has;$('bodybox').hidden=!ph;
+ if(ph){const[a,b]=PH[ph];$('phname').textContent=a;$('phtext').textContent=b[t%b.length]}
+ const f=logs[str(t)]?.flow>1,recent=has&&t-A.last.e<=3;$('quick').hidden=f;$('quick').textContent=recent?'Still on my period':'My period started';
+ $('openlog').textContent=logs[str(t)]?"Edit today's log":'Log today';$('openlog').className=f?'go':'';
+};
+const drawCal=()=>{
+ mon??=str(A.t).slice(0,7);const s=num(mon+'-01'),d=new Date(s*DAY),n=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
+ $('month').textContent=fmt(s,{month:'long',year:'numeric'});let h=['S','M','T','W','T','F','S'].map(x=>`<b>${x}</b>`).join('')+'<i></i>'.repeat(d.getUTCDay());
+ for(let i=0;i<n;i++){const k=s+i,g=logs[str(k)],c=[],w=[fmt(k,{weekday:'long',month:'long',day:'numeric'})],m=moonAt(k);
+  if(g?.flow>1){c.push('per');w.push('period')}else{if(g?.flow===1){c.push('spot');w.push('spotting')}else if(A.fert.has(k)){c.push('fert');w.push('fertile estimate')}
+   if(A.pred.has(k)&&!g){c.push('pred');w.push('predicted period')}else if(A.ov.has(k)){c.push('ov');w.push('ovulation estimate')}}
+  if(k===A.t)c.push('now');if(g&&!empty({...g,flow:0}))c.push('has');w.push(phaseName(m.e)+' in '+SIGNS[m.sign]);
+  h+=`<button data-n="${k}" class="${c.join(' ')}" aria-label="${w.join(', ')}" ${k>A.t||!ready?'disabled':''}>${mini(m.e)}<span>${i+1}<small>${SG[m.sign]}</small></span></button>`}
+ $('cal').innerHTML=h;document.querySelectorAll('.kf').forEach(e=>e.hidden=!cfg.fert||cfg.pause);document.querySelector('.kp').hidden=cfg.pause};
+const drawIns=()=>{
+ const{ok,L6,done,P,spread}=A;
+ $('nums').innerHTML=[[L6.length?A.L:'–','day typical cycle'],[done.length?A.D:'–','day average period'],[L6.length>1?'±'+Math.max(1,Math.round(spread)):'–','day usual variation']].map(([a,b])=>`<div><strong>${a}</strong><span>${b}</span></div>`).join('');
+ const show=P.filter(p=>p.len).slice(-12).reverse(),mx=Math.min(90,Math.max(35,...show.map(p=>p.len)));
+ $('bars').innerHTML=show.map(p=>`<div><span>${fmt(p.s)}</span><i style="width:${Math.min(100,p.len/mx*100)}%"><i style="width:${Math.min(100,p.days/p.len*100)}%"></i></i><span>${p.len}</span></div>`).join('');
+ $('barnote').textContent=!show.length?'Your first bar appears once a second period is logged. You can add past ones from the calendar.':'Each bar is one cycle in days, with the period in red.'+(show.length>P.filter(p=>p.len>=10&&p.len<=90).slice(-12).length?' Gaps over 90 days are left out of averages, since a period may not have been logged.':'');
+ const fl=[],rec=ok.slice(-3);if(rec.length>1&&rec.filter(p=>p.len<24||p.len>38).length>1)fl.push('More than one of your recent cycles fell outside 24 to 38 days, the range ACOG gives as typical for adults.');
+ if(done.slice(-3).some(x=>x>8))fl.push('A recent period lasted longer than 8 days, which is past the typical range ACOG gives.');
+ $('flagbox').hidden=!fl.length;$('flag').textContent=fl.length?fl.join(' ')+' This page cannot tell you why. If it keeps happening or worries you, it is worth raising with a clinician.':'';
+ const T={per:{},fol:{},lut:{}};
+ for(const k in logs){const n=num(k);let p=null;for(const x of P)if(x.s<=n)p=x;if(!p)continue;const len=p.len||A.L,day=n-p.s+1;if(day>len||len>90)continue;let q=phaseOf(day,len,p.days);if(q==='ov')q='fol';[...logs[k].mood,...logs[k].body].forEach(s=>T[q][s]=(T[q][s]||0)+1)}
+ $('pats').innerHTML=[['per','During your period'],['fol','Between period and mid-cycle'],['lut','Before your period']].map(([k,t])=>{const e=Object.entries(T[k]).sort((a,b)=>b[1]-a[1]).slice(0,4);return `<div class="card"><strong>${t}</strong><p class="soft">${e.length?e.map(([a,b])=>esc(a)+' ('+b+')').join(', '):'Nothing logged yet'}</p></div>`}).join('');
+ const nw=P.filter(p=>near(moonAt(p.s).e,0)<=45).length,fu=P.filter(p=>near(moonAt(p.s).e,180)<=45).length;
+ $('sync').textContent=P.length?`Of ${pl(P.length,'logged period')}, ${nw} began near a new moon and ${fu} near a full moon. The moon's own cycle is about 29.5 days, so matches drift in and out by chance.`:'Once you log a period, this shows which moon it began under.'
+ const E=[{},{},{},{}],cs={};P.forEach(p=>{const x=SIGNS[moonAt(p.s).sign];cs[x]=(cs[x]||0)+1});for(const k in logs){const q=E[moonAt(num(k)).sign%4];[...logs[k].mood,...logs[k].body].forEach(x=>q[x]=(q[x]||0)+1)}
+ const b=Object.entries(cs).sort((a,b)=>b[1]-a[1]);$('startsign').textContent=b.length?'Periods began with the moon in '+b.slice(0,5).map(([a,n])=>a+(n>1?` (${n})`:'')).join(', ')+'.':'';
+ $('elpats').innerHTML=EL.map((x,i)=>{const e=Object.entries(E[i]).sort((a,b)=>b[1]-a[1]).slice(0,4);return `<div class="card"><strong>${x} moons</strong><p class="soft small" style="margin-top:2px">${[0,4,8].map(j=>SIGNS[i+j]).join(', ')}</p><p class="soft">${e.length?e.map(([a,b])=>esc(a)+' ('+b+')').join(', '):'Nothing logged yet'}</p></div>`}).join('')};
+const drawSet=()=>{for(const[i,k]of[['c-cyc','cycle'],['c-len','period']])if(document.activeElement!==$(i))$(i).value=cfg[k];$('c-fert').checked=cfg.fert;$('c-pause').checked=cfg.pause;['c-cyc','c-len','c-fert','c-pause','wipe'].forEach(i=>$(i).disabled=!ready)};
+const draw=()=>{A=analyse();TABS.forEach(([k])=>$(k).hidden=k!==view);$('nav').innerHTML=TABS.map(([k,t,p])=>`<button data-v="${k}" ${k===view?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}</button>`).join('');
+ ({today:drawToday,calendar:drawCal,insights:drawIns,sky:drawSky,settings:drawSet})[view]();$('past').querySelector('button').disabled=!ready;['su-start','pa-start','pa-end','b-date'].forEach(i=>$(i).max=str(A.t))};
+
+let tt;const toast=s=>{$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4200)};
+const WHY='That did not save. Check your connection and try again.';
+const put=async(n,d)=>{const r=col.doc(str(n));d=clean(d);if(empty(d)){if(hist[str(n)])await r.set(d);else if(logs[str(n)])await r.delete()}else await r.set(d)};
+const putRange=async(a,b)=>{for(let n=a;n<=b;n++){const o=logs[str(n)]||blank();if(o.flow<2)await put(n,{...o,flow:3})}};
+const saveCfg=async c=>{const old=cfg;cfg={...cfg,...c};draw();try{await col.doc('settings').set({...cfg});return true}catch{cfg=old;draw();toast(WHY)}};
+const busy=async(b,f)=>{b.disabled=true;try{await f()}catch{toast(WHY)}finally{b.disabled=false}};
+
+const drawSheet=()=>{const{n,d}=draft;$('sdate').textContent=fmt(n,{weekday:'long',month:'short',day:'numeric'});$('snext').disabled=n>=now();{const m=moonAt(n);$('ssky').textContent=`${phaseName(m.e)} in ${SIGNS[m.sign]}`+(AE?`, sun in ${SIGNS[Math.floor(W(lonOf('Sun',new Date(noon(n)))-(ved()?AY(noon(n)):0))/30)]}`+(ved()?`, ${NAK[pang(noon(n)).n][0]} nakshatra`:''):'')}
+ $('groups').innerHTML=GROUPS.map(([k,t,o])=>`<fieldset><legend>${t}</legend><div class="chips ${k==='flow'?'f':''}">${o.map((x,i)=>`<button type="button" data-g="${k}" data-i="${i}" aria-pressed="${k==='flow'?d.flow===i:k==='fluid'?d.fluid===x:d[k].includes(x)}">${x}</button>`).join('')}</div></fieldset>`).join('');$('note').value=d.note};
+const openDay=n=>{if(!ready)return;draft={n,d:clean(logs[str(n)]||{}),was:''};draft.was=JSON.stringify(draft.d);drawSheet();if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0};
+const saveDraft=async()=>{if(JSON.stringify(draft.d)!==draft.was)await put(draft.n,draft.d)};
+$('groups').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g,i=+b.dataset.i,x=GROUPS.find(y=>y[0]===g)[2][i],d=draft.d;
+ if(g==='flow')d.flow=i;else if(g==='fluid')d.fluid=d.fluid===x?'':x;else d[g]=d[g].includes(x)?d[g].filter(y=>y!==x):[...d[g],x];
+ b.parentNode.querySelectorAll('button').forEach((c,j)=>{const y=GROUPS.find(z=>z[0]===g)[2][j];c.setAttribute('aria-pressed',g==='flow'?d.flow===j:g==='fluid'?d.fluid===y:d[g].includes(y))})};
+$('note').oninput=e=>draft.d.note=e.target.value;
+$('cancel').onclick=()=>$('sheet').close();$('sheet').onclose=()=>draft=null;
+$('save').onclick=()=>busy($('save'),async()=>{await saveDraft();$('sheet').close();toast('Saved')});
+[['sprev',-1],['snext',1]].forEach(([i,k])=>$(i).onclick=async()=>{const to=draft.n+k;try{await saveDraft();openDay(to)}catch{toast(WHY)}});
+
+$('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b){view=b.dataset.v;draw();scrollTo(0,0)}};
+$('cal').onclick=e=>{const b=e.target.closest('[data-n]');if(b&&!b.disabled)openDay(+b.dataset.n)};
+const step=k=>{const[y,m]=mon.split('-').map(Number);mon=new Date(Date.UTC(y,m-1+k,1)).toISOString().slice(0,7);drawCal()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('tonow').onclick=()=>{mon=null;drawCal()};
+$('openlog').onclick=()=>openDay(now());
+$('quick').onclick=()=>busy($('quick'),async()=>{const n=now();await put(n,{...(logs[str(n)]||blank()),flow:3});toast('Logged as medium flow. Tap edit to change it.')});
+$('setup').onsubmit=e=>{e.preventDefault();const s=num($('su-start').value),t=now();if(!(s<=t))return toast('Pick a day that is today or earlier.');
+ const c=clamp($('su-cyc').value,15,90,28),p=clamp($('su-len').value,1,14,5);busy(e.submitter||$('setup').querySelector('button'),async()=>{if(await saveCfg({cycle:c,period:p}))await putRange(s,Math.min(t,s+p-1))})};
+$('past').onsubmit=e=>{e.preventDefault();const a=num($('pa-start').value),b=num($('pa-end').value);if(!(a<=b))return toast('The last day should be on or after the first.');if(b>now())return toast('Pick days that have already happened.');if(b-a>20)return toast('That is more than 21 days. Check the dates.');
+ busy($('past').querySelector('button'),async()=>{await putRange(a,b);$('past').reset();mon=str(a).slice(0,7);draw();toast(`Added ${fmt(a)} to ${fmt(b)}`)})};
+$('c-cyc').onchange=e=>saveCfg({cycle:clamp(e.target.value,15,90,cfg.cycle)});$('c-len').onchange=e=>saveCfg({period:clamp(e.target.value,1,14,cfg.period)});
+$('c-fert').onchange=e=>saveCfg({fert:e.target.checked});$('c-pause').onchange=e=>saveCfg({pause:e.target.checked});
+$('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)};
+$('tosky').onclick=()=>{view='sky';draw();scrollTo(0,0)};
+$('b-city').innerHTML='<option value="">Choose a place</option>'+CITY.map(c=>`<option>${c.n}</option>`).join('')+'<option value="other">Somewhere else</option>';
+$('b-tz').innerHTML=(Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):[...new Set(CITY.map(c=>c.tz))]).map(z=>`<option>${z}</option>`).join('');
+$('b-city').onchange=()=>$('b-other').hidden=$('b-city').value!=='other';
+$('b-edit').onclick=()=>{editing=true;fillBirth();drawSky();$('birth').scrollIntoView({block:'center'})};$('b-cancel').onclick=()=>{editing=false;drawSky()};
+$('birth').onsubmit=e=>{e.preventDefault();const v=$('b-city').value,c=CITY.find(x=>x.n===v),num1=i=>$(i).value===''?NaN:+$(i).value;if(!v)return toast('Choose a birthplace.');
+ const d=okBirth({date:$('b-date').value,time:$('b-time').value,place:c?c.n:'other',lat:c?c.lat:num1('b-lat'),lon:c?c.lon:num1('b-lon'),tz:c?c.tz:$('b-tz').value});if(!d)return toast('Check the date, latitude and longitude.');
+ busy($('b-save'),async()=>{await col.doc('birth').set(d);editing=false;draw();scrollTo(0,0);toast('Birth chart saved')})};
+$('b-del').onclick=()=>busy($('b-del'),async()=>{await col.doc('birth').delete();editing=false;birth=null;fillBirth();draw();toast('Birth details removed')});
+$('imp').onclick=$('imp0').onclick=()=>$('impf').click();
+$('impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=await window.moonRestore(f);toast(`Restored ${pl(n,'day')}. Days you already changed here were kept.`)}catch{toast('That file could not be read as a Moon log backup.')}};
+let arm;$('wipe').onclick=()=>{const b=$('wipe');if(!arm){b.textContent='Tap again to delete everything';b.className='go';arm=setTimeout(()=>{arm=0;b.textContent='Delete all entries';b.className=''},5000);return}
+ clearTimeout(arm);arm=0;busy(b,async()=>{try{for(const k of ids)await col.doc(k).delete();toast('All entries deleted')}finally{b.textContent='Delete all entries';b.className=''}})};
+
+const start=async s=>{
+ if(s?.view&&TABS.some(t=>t[0]===s.view))view=s.view;if(s?.mon)mon=s.mon;
+ for(const i in s?.f||{})if($(i))$(i).value=s.f[i];
+ editing=!!s?.editing;if($('b-city').value==='other')$('b-other').hidden=false;
+ draw();let pend=s?.draft;
+ window.claude?.hot?.snapshot?.(()=>({view,mon,draft,editing,f:Object.fromEntries(['su-start','su-len','su-cyc','pa-start','pa-end','b-date','b-time','b-city','b-lat','b-lon','b-tz'].map(i=>[i,$(i).value]))}));
+ const fail=m=>{if(!ready){problem=m;draw()}else toast(m)},slow=setTimeout(()=>fail('Still trying to reach your log. Check your connection.'),10000);
+ const use=async n=>{try{return await window.claude?.use(n)}catch{return null}};
+ use('downloads').then(d=>{if(!d)return;$('export').hidden=false;$('export').onclick=async()=>{try{await d.save({filename:`moon-log-${str(now())}.json`,data:JSON.stringify({settings:cfg,birth,days:logs},null,2)})}catch{toast('The download did not go through.')}}});
+ const[db,user]=await Promise.all([use('db'),use('user')]),id=user&&await user.id();
+ if(!db||!id){clearTimeout(slow);return fail('Your log is not available here. This browser is not letting the app store data. Turn off private browsing and try again.')}
+ col=db.collection('data/users/'+id);
+ col.onSnapshot(q=>{const L={},own={};let c={},bd=null,hs={};ids=q.docs.map(x=>x.id);q.docs.forEach(x=>{if(x.id==='settings')c=x.data();else if(x.id==='birth')bd=okBirth(x.data());else if(x.id==='history')hs=x.data().days||{};else if(/^\d{4}-\d\d-\d\d$/.test(x.id))own[x.id]=clean(x.data())});
+  hist={};for(const k in hs)if(/^\d{4}-\d\d-\d\d$/.test(k)&&hs[k])hist[k]=clean(hs[k]);
+  for(const[k,v]of Object.entries({...hist,...own}))if(!empty(v))L[k]=v;
+  logs=L;birth=bd;cfg={cycle:clamp(c.cycle,15,90,28),period:clamp(c.period,1,14,5),fert:c.fert!==false,pause:c.pause===true,sky:c.sky==='vedic'?'vedic':'west'};
+  if(!q.metadata.fromCache){ready=true;problem='';clearTimeout(slow)}
+  draw();if(ready&&pend){draft=pend;pend=null;drawSheet();$('sheet').showModal()}
+ },()=>{clearTimeout(slow);ready=false;fail('Your log stopped responding. Close this page and open it again.')});
+};
+let seen=now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&now()!==seen){seen=now();draw()}});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script></body></html>
